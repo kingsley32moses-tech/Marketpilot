@@ -1,6 +1,6 @@
 {
   "name": "marketpilot-business-os",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,5 +23,5 @@
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.5"
   },
-  "description": "MarketPilot business operations workspace with Supabase authentication and per-user cloud persistence."
+  "description": "MarketPilot business operations workspace with Supabase authentication and multi-user team workspaces with Supabase RLS."
 }
