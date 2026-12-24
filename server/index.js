@@ -29,17 +29,17 @@ app.use((_req, res, next) => {
 });
 
 app.get('/api/health', (_req, res) => res.status(200).json({
-  status: 'ok', service: 'marketpilot-web', release: '1.3.0',
+  status: 'ok', service: 'marketpilot-web', release: '1.5.0',
   database: process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY ? 'supabase_configured' : 'not_configured',
 }));
 app.get('/api/readiness', (_req, res) => {
   const supabaseConfigured = Boolean(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY);
   res.status(supabaseConfigured ? 200 : 503).json({
-    product: 'MarketPilot', release: '1.3.0', ready: supabaseConfigured,
+    product: 'MarketPilot', release: '1.5.0', ready: supabaseConfigured,
     authentication: 'supabase_auth', workspacePersistence: 'workspace_id_scoped_jsonb_with_rls', teamWorkspaces: 'migration_required', subscriptions: 'billing_not_configured',
     liveSocialMessaging: false, liveSocialResearch: false, liveAiExecution: false,
-    livePaymentVerification: false,
-    note: 'Team workspace access requires database/migrations/002_team_workspaces.sql. Billing, provider integrations and autonomous execution remain inactive until separately configured, approved and tested.',
+    livePaymentVerification: false, automationQueue: 'database/migrations/003_autonomous_marketing_engine.sql', automationWorker: 'separate_render_background_worker_required', liveSocialPublishing: false, liveLeadMessaging: false,
+    note: 'Apply migrations 002 and 003, then deploy the separate paid background worker with server-only service-role credentials. Social publishing, lead messaging and billing remain unavailable until official integrations are configured and tested.',
   });
 });
 

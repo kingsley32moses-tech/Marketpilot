@@ -1,4 +1,4 @@
-# MarketPilot 1.3.0 — Render + Supabase team workspaces
+# MarketPilot 1.5.0 — Customer experience and product quality update
 
 MarketPilot is a React/Vite business operations platform served by Express. Supabase Authentication manages individual user accounts; Supabase PostgreSQL stores workspace data; Row Level Security (RLS) separates organisations and controls access by workspace role.
 
@@ -91,3 +91,112 @@ These are verification steps, not claims that production Supabase credentials or
 - Subscription checkout, payment webhooks, billing portal and paid-plan entitlements are not active.
 - Social publishing, WhatsApp/email messaging, live market data and AI execution are not active without their respective provider integrations.
 - The application still requires a production build and live Supabase RLS/invitation tests after the migration is applied.
+
+## Persistent 24/7 marketing engine (v1.4.0)
+
+The automation engine uses a PostgreSQL-backed queue and a separate Node.js worker. It does not depend on a browser tab, local storage, or the web server process remaining alive. Scheduled jobs, retry counts, locks, idempotency keys, results and execution events persist in Supabase.
+
+### Database migration
+
+After backing up production, apply in order:
+
+1. `database/migrations/002_team_workspaces.sql` (only if not already applied).
+2. `database/migrations/003_autonomous_marketing_engine.sql`.
+
+Migration 003 creates:
+
+- `automation_controls`: workspace-level enable/pause/emergency-stop state, execution mode, budget limits and timezone.
+- `automation_jobs`: durable scheduled queue, per-workspace idempotency, retry state, worker locks and recurring jobs.
+- `automation_events`: tenant-scoped execution and error history.
+- `automation_worker_heartbeats`: worker health signals.
+- `automation_usage_monthly`: monthly execution metering, including retries and recurring runs.
+
+The migration preserves existing workspace documents and adds paused-by-default engine controls for existing workspaces. It does not reset or delete business records.
+
+### Deploy two Render services
+
+The `render.yaml` blueprint defines:
+
+- `marketpilot` web service (existing React/Vite + Express app).
+- `marketpilot-automation-worker` background worker (`npm run worker`).
+
+The worker must be deployed as its own continuously running service. Render background workers do not have a Free compute tier; the blueprint uses the Starter worker plan. A Render Free web service can spin down when idle, so it must not be used as the worker process. See [Render service types](https://render.com/docs/service-types), [free instance limitations](https://render.com/docs/free), and [compute plans](https://render.com/docs/compute-plans).
+
+Set the worker environment variables in Render:
+
+- `SUPABASE_URL` — existing Supabase project URL.
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only Supabase service-role key. Store ONLY on the worker service. Never add it to `VITE_*`, client code, public Git, or the web service.
+- `WORKER_POLL_MS=5000` — queue polling interval.
+- `WORKER_HEARTBEAT_MS=15000` — heartbeat interval.
+- `OPENAI_API_KEY` — optional server-only key for AI recommendation jobs.
+- `OPENAI_MODEL=gpt-4.1-mini` — optional model override.
+
+Keep the existing web service's `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `NODE_ENV=production` values unchanged. Deploy the worker after the SQL migration succeeds. Verify the worker's Render logs show `MarketPilot automation worker started` and that the Marketing engine page reports a recent heartbeat.
+
+### What the worker currently executes
+
+| Job type | Behaviour |
+|---|---|
+| `campaign_monitor` | Reads a campaign and associated customer/sales records from the correct workspace document; writes an execution event. It does not invent ad metrics. |
+| `campaign_report` | Creates a report summary from stored campaign, lead and received-sale records. |
+| `ai_recommendation` | Calls the configured OpenAI API, if a key is present, with supplied workspace facts; stores the recommendation for human review. It cannot publish, message, spend or change campaign settings. Without a key, it records that AI is unavailable. |
+| `content_publish` | Safely blocked until a real authenticated workspace-level social publishing integration exists. No post is sent. |
+| `lead_followup` | Safely blocked until a real messaging integration, recipient consent and opt-out controls exist. No message is sent. |
+
+The current release does NOT include Meta/Facebook, Instagram, WhatsApp, TikTok or email publishing credentials/OAuth flows. Do not advertise live publishing, automated lead messaging, ad buying or campaign optimization as active. A job with no supported integration is marked `blocked` rather than falsely reported as completed.
+
+### Queue reliability and safety
+
+- PostgreSQL `FOR UPDATE SKIP LOCKED` is used for atomic job claiming.
+- Worker locks are reclaimed after ten minutes if a worker dies.
+- Failed jobs retry with exponential backoff, up to the configured attempt count.
+- Workspace-scoped unique idempotency keys prevent duplicate enqueue for the same action key.
+- Pausing or emergency-stopping a workspace cancels pending queued/scheduled jobs; active jobs are not force-killed mid-request.
+- Workers claim only jobs whose workspace engine is enabled and not emergency-stopped, and whose subscription is active/trialing.
+- Job creation checks workspace role, subscription status and per-plan monthly worker-execution allowance (Free 50, Professional 2,000, Business 10,000), metered for each worker claim including retries and recurring executions. Paid plan upgrades are not purchasable until a billing provider is implemented.
+- Every job and event is scoped to `workspace_id`; user-facing reads are protected by workspace membership RLS.
+
+### Budget and execution-mode limitations
+
+The workspace stores daily/monthly budget values and the selected approval mode. At present, the engine has no advertising-spend connector and therefore cannot spend money or enforce third-party ad account spend caps. These settings are guardrail configuration for future integrations, not proof of ad spend control. Do not connect a spend-capable provider until server-side budget reservation, provider-side hard caps, reconciliation and failure handling are added and tested.
+
+`permitted_auto` does not override provider permissions. In this release, the only autonomous work is internal monitoring/report generation; AI recommendations are returned for review. Publishing and follow-up jobs are blocked.
+
+### Scheduling
+
+The Marketing engine page can queue immediate campaign monitoring, queue AI review, or schedule a campaign monitor for a selected device-local date/time. Hourly recurring monitors are persisted and re-scheduled by the worker after completion. The selected absolute timestamp is stored in PostgreSQL as `timestamptz`; the workspace timezone is stored, but a full wall-clock/DST-aware recurring calendar scheduler is not yet implemented.
+
+### Verification
+
+Run:
+
+```bash
+npm install --include=dev
+npm run check:worker
+npm run build
+```
+
+Then, against a non-production Supabase project first:
+
+1. Apply migration 003 and verify the four automation tables and RPC functions exist.
+2. Deploy the worker with the service-role key in worker-only environment variables.
+3. Start automation as workspace owner/admin; confirm an analyst cannot configure it.
+4. Queue a campaign monitor and verify the worker claims/completes it and writes a workspace event.
+5. Schedule a future monitor, restart/redeploy the worker, and verify it executes after its due time.
+6. Enable hourly recurrence and verify a subsequent occurrence is scheduled after completion.
+7. Pause/emergency-stop and verify queued jobs are canceled and new jobs are rejected.
+8. Simulate a transient worker failure and verify retry/backoff; terminate a worker while holding a job and verify stale-lock recovery after ten minutes.
+9. Verify a second workspace cannot read the first workspace's jobs/events or claim its jobs through authenticated access.
+10. Queue `content_publish` and `lead_followup` and verify they are blocked with explicit integration/consent errors and no external action occurs.
+11. Verify subscription expiry prevents new job creation and worker claiming.
+
+These are test instructions. They are not claims that your production Supabase instance, Render worker, OpenAI key or social accounts have been tested from this package.
+
+
+## Customer experience update (v1.5.0)
+
+The v1.5.0 update adds a first-run business setup panel, a first-campaign milestone, an in-app activity notification view, a searchable Help Center, and a Trust & Policies transparency page. The public homepage now explains campaign planning, internal background automation, CRM, content drafting and analytics with clearer limitations. Mobile navigation scrolling, focus visibility, reduced-motion handling and responsive layouts for the new pages have also been improved.
+
+No database migration is required. New onboarding and notification-read state are stored as additive fields in the existing workspace document payload. Authentication, workspace membership, roles, subscriptions and the v1.4.0 automation queue are retained.
+
+Important: notifications are in-app only; campaign creation saves drafts; social publishing, outbound messaging, live channel analytics, billing checkout and a dedicated conversational AI CMO workspace are not connected in this archive. Approved legal documents and a verified support contact must be supplied before commercial launch. See `DESIGN_UX_AUDIT.md` for the page-by-page audit, implemented changes, verification results and remaining gaps.

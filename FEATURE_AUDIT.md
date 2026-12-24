@@ -81,3 +81,48 @@ Reviewed the supplied `MarketPilot_Render_Supabase_v1.2.0.zip` source: React/Vit
 - No subscription checkout, actual payment verification or paid-plan usage enforcement is active.
 - Existing v1.2.0 business module limitations listed above remain; this is not a claim that every requested module is now complete.
 - A successful production build and authenticated two-account acceptance test remain mandatory before a public commercial launch.
+
+## v1.4.0 — Persistent autonomous marketing engine
+
+### Implemented in source
+
+- PostgreSQL-backed durable automation job queue, workspace controls, event log and worker heartbeat table (`003_autonomous_marketing_engine.sql`).
+- Server-side RPC authorization for workspace owner/admin engine controls and member job enqueueing.
+- Workspace-scoped jobs and events protected by RLS; service-role worker RPCs are not executable by browser-authenticated users.
+- Atomic job claiming with `FOR UPDATE SKIP LOCKED`, worker lease locks, abandoned-lock recovery, bounded exponential retry, idempotency keys and recurring interval rescheduling.
+- Subscription-active checks and monthly plan job allowances at enqueue time; worker rechecks subscription state before claim.
+- Marketing Engine page with start/pause/emergency stop, approval mode, budget configuration, scheduled campaign monitor, hourly recurrence, AI review queue, job history and worker heartbeat status.
+- Independent Node worker (`worker/index.js`) with graceful shutdown, polling, health heartbeat, campaign monitoring/reporting based only on saved workspace data, and optional OpenAI recommendation generation.
+- Explicit blocked handling for content publishing and lead follow-ups when no authenticated channel adapter/consent workflow exists.
+- Render background-worker service definition and worker-only secret configuration.
+
+### Not implemented / external setup still required
+
+- The SQL migration must be applied to Supabase; the worker must be deployed as a separate Render background worker with a server-only service-role key.
+- Render background workers do not have a Free compute tier. A paid worker instance is required for continuous operation; the included Render blueprint uses Starter.
+- OpenAI recommendations require `OPENAI_API_KEY` and are generated only for explicitly queued AI-review jobs.
+- Meta/Facebook, Instagram, WhatsApp, TikTok and email OAuth/provider adapters are not implemented. Content publishing and lead follow-up jobs intentionally become `blocked` and do not send anything.
+- External ad analytics, live lead capture, ad buying, spend reservation/reconciliation, platform-side budget caps and ROAS optimization are not implemented.
+- Budget amounts and execution mode are stored as workspace controls; because no spend-capable provider exists, this release does not spend money and cannot enforce third-party ad-account spend caps.
+- The schedule stores absolute `timestamptz` instants and supports hourly recurring intervals. Full wall-clock recurrence with timezone/DST calendar rules is not yet implemented.
+- Billing checkout/webhooks remain unconfigured; paid subscription entitlements cannot be purchased or verified in this release.
+
+### Checks performed for this package
+
+- `node --check worker/index.js`: passed.
+- `node --check server/index.js`: passed.
+- `npm run check:worker`: passed.
+- `render.yaml`: parsed successfully as YAML.
+- `npm install --include=dev`: timed out in the execution environment; therefore the Vite production build and browser tests could not be run here.
+- Supabase migration execution, worker-to-database execution, cross-tenant isolation, retries under a live database, Render restart recovery, OpenAI requests and provider publishing were not run against the user's live services.
+
+
+## v1.5.0 customer experience additions
+
+- First-run business setup stored in the existing workspace payload; no SQL migration.
+- First-campaign milestone that saves a draft only.
+- In-app notifications derived from workspace activity and loaded automation events; no email/push delivery.
+- Searchable Help Center and Trust & Policies transparency page.
+- Expanded public product explanation and journey.
+- Keyboard focus, reduced-motion and responsive layout refinements.
+- See `DESIGN_UX_AUDIT.md` for audit findings and unimplemented capabilities.
