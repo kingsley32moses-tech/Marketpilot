@@ -57,7 +57,8 @@ function NativeMessagingInbox({workspaceId,notify}){
 
 function AcquisitionNetwork({workspaceId,role,notify}){
  const [integrations,setIntegrations]=useState([]),[prospects,setProspects]=useState([]),[query,setQuery]=useState(''),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[provider,setProvider]=useState('whatsapp'),[credentials,setCredentials]=useState('{"accessToken":"","phoneNumberId":""}'),[account,setAccount]=useState(''),[discovery,setDiscovery]=useState('');
- const canManage=['owner','admin'].includes(role);\n const credentialSupported=['whatsapp','telegram'].includes(provider);
+ const canManage=['owner','admin'].includes(role);
+ const credentialSupported=['whatsapp','telegram'].includes(provider);
  async function api(path,body,method){const {data}=await supabase.auth.getSession();const response=await fetch('/api/acquisition'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session?.access_token||''}`},...(body?{body:JSON.stringify({...body,workspaceId})}:{})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Acquisition request failed');return result;}
  async function load(){setLoading(true);try{const [i,p]=await Promise.all([api('/integrations?workspaceId='+encodeURIComponent(workspaceId)),api('/prospects?workspaceId='+encodeURIComponent(workspaceId))]);setIntegrations(i.integrations||[]);setProspects(p.prospects||[]);}catch(e){notify(e.message);}finally{setLoading(false);}}
  useEffect(()=>{load();},[workspaceId]);
