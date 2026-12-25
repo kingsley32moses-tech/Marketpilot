@@ -112,30 +112,14 @@ test('AI Operations includes a visual agent session replay based on recorded act
  assert.match(css,/\.ops-browser/);
 });
 
-test('External Tools & Execution Centre includes workspace-scoped tools, tasks, deliverables and audit events',()=>{
- const sql=read('database/migrations/011_external_tools_execution_hub.sql');
- for(const table of ['mp_external_tools','mp_external_tasks','mp_external_deliverables','mp_external_task_events']) assert.match(sql,new RegExp(`create table if not exists public\\.${table}`));
- assert.match(sql,/enable row level security/);assert.match(sql,/claim_external_tool_task/);assert.match(sql,/workspace_id,tool_id/);assert.match(sql,/delivery_token_hash/);assert.match(sql,/role <> 'analyst'/);
-});
-
-test('External tools API encrypts credentials and enforces workspace roles and signed callbacks',()=>{
- const api=read('server/external-tools.js');
- for(const marker of ['aes-256-gcm','mp_integration_secrets','auth.getUser(token)','workspace_members','x-marketpilot-signature','createHmac','timingSafeEqual','statusUrlTemplate','callbackSecret','/tasks/:id/approve','/tasks/:id/deliver','/tasks/:id/retry','/delivery/:token','delivery_token_hash']) assert.ok(api.includes(marker),`missing ${marker}`);
-});
-
-test('External execution worker submits jobs, polls providers and records returned deliverables',()=>{
- const worker=read('worker/index.js'),api=read('server/external-tools.js');
- assert.match(worker,/processExternalToolTask/);assert.match(worker,/pollExternalToolStatuses/);assert.match(api,/mp_external_deliverables/);assert.match(api,/external_job_id/);
-});
-
-test('External Tools UI supports connector setup, task dispatch, revisions, approval and customer delivery',()=>{
+test('prospect consent requires contributor access and evidence for opt-in',()=>{
+ const api=read('server/acquisition.js');
+ assert.match(api,/prospects\/\:id\/consent/);
+ assert.match(api,/Your workspace role cannot change prospect consent records/);
+ assert.match(api,/proof\.length<12/);
+ assert.match(api,/source and details of the customer’s explicit opt-in/);
+ assert.match(api,/updateError/);
  const ui=read('src/main.jsx');
- for(const marker of ['ExternalExecutionHub','External tools & execution','Connect a tool','Queue production task','Returned deliverables','Request revision','Approve deliverable','Mark delivered to customer','Auto-select by task type','Execution history']) assert.ok(ui.includes(marker),`missing ${marker}`);
-});
-
-test('landing page uses a dark-blue animated hero while authentication and product sections remain light',()=>{
- const ui=read('src/main.jsx'),css=read('src/styles.css');
- for(const marker of ['landing-hero-shell','landing-demo','typing-word','Create your free account','auth-nav-login','auth-main']) assert.ok(ui.includes(marker),`missing ${marker}`);
- for(const marker of ['.landing-hero-shell{','.landing-demo{','.typing-word{','.auth-shell{','.auth-nav{','.auth-card-wide{','prefers-reduced-motion:reduce']) assert.ok(css.includes(marker),`missing ${marker}`);
- assert.match(css,/\.landing-section[^\{]*\{[^}]*background:#fff/s);
+ assert.match(ui,/Record the evidence of the customer’s explicit opt-in/);
+ assert.doesNotMatch(ui,/Consent status manually reviewed and recorded by workspace operator/);
 });

@@ -23,8 +23,6 @@ services:
         sync: false
       - key: MARKETPILOT_CREDENTIAL_KEY
         sync: false
-      - key: PUBLIC_API_URL
-        sync: false
       - key: GOOGLE_PLACES_API_KEY
         sync: false
       - key: MARKETPILOT_DAILY_MESSAGE_LIMIT
@@ -47,10 +45,6 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: MARKETPILOT_CREDENTIAL_KEY
-        sync: false
-      - key: PUBLIC_API_URL
         sync: false
       - key: WORKER_POLL_MS
         value: "5000"

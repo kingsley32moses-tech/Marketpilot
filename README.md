@@ -456,7 +456,6 @@ not private DMs; Threads is not represented as a private-message inbox. No crede
 for these platforms are accepted as a live connection until their official adapters and
 permission flows are implemented.
 
+## AI Image Studio companion
 
-## External Tools & Execution Centre
-
-See [EXTERNAL_TOOLS_EXECUTION.md](./EXTERNAL_TOOLS_EXECUTION.md) for the connector request/response contract, deployment requirements, secure callback signing, worker setup, revision flow and customer delivery links. Apply database migration `011_external_tools_execution_hub.sql` after migration `010_native_messaging_webhooks.sql`.
+MarketPilot includes a navigation handoff to the independent AI Image Studio site and an **AI Image Library** workspace page for viewing privately stored images. Set `VITE_AI_IMAGE_STUDIO_URL` to the deployed Studio origin in the MarketPilot Render service. Set `MARKETPILOT_BRIDGE_SECRET` to the same server-only random secret configured in the Studio service. Apply the Studio package's `database/011_marketpilot_image_library.sql` migration in the MarketPilot Supabase project. The image import route verifies the signed Studio request, the user's Supabase session and workspace membership before storing the image in the private bucket. The MarketPilot navigation handoff passes the current access token in a URL fragment (not sent in HTTP requests); Studio removes the fragment immediately and keeps the token in tab session storage.

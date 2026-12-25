@@ -76,21 +76,25 @@ A successful frontend production build, live migration test, authenticated works
 - Provides a direct handoff to Unified Inbox for replies and human takeover; the monitor itself does not send messages or change provider state.
 - Explicitly distinguishes recorded searches and actions from unlogged activity; it does not expose private model reasoning.
 
+## Functional safety pass — 25 December 2026
 
-## External Tools & Execution Centre (added)
+### Fixed in this update
 
-- Added workspace-scoped external tool connectors with server-side AES-256-GCM credential storage.
-- Added a persistent external task queue, worker submission, asynchronous status polling, signed HMAC callbacks, output collection, execution events, retry and revision flow.
-- Added deliverable review and administrator approval, plus a 30-day customer delivery page/link.
-- Added the `External tools` workspace screen, capability-based tool matching, provider setup instructions and the provider contract in `EXTERNAL_TOOLS_EXECUTION.md`.
-- Requires database migration `011_external_tools_execution_hub.sql`, `MARKETPILOT_CREDENTIAL_KEY` and `PUBLIC_API_URL` on web and worker services, and the separate worker to be running.
-- Generic API connector compatibility is not universal. OAuth-only, browser-only, proprietary or binary-upload providers need a dedicated adapter or a small bridge service implementing the documented contract. Returned assets are linked from their provider; this release does not copy their bytes into MarketPilot object storage.
+- Prospect consent changes now require a contributor-capable workspace role; analysts cannot change consent.
+- Recording an opt-in now requires specific evidence describing when/how the customer explicitly agreed. A public business listing or a generic operator assertion is not accepted as consent evidence.
+- Consent channel values are validated against the supported channel set.
+- Consent-history insert and prospect-status update errors are surfaced instead of silently reporting success.
+- Consent changes are added to the operator activity log.
+- The Acquisition Network UI now asks the operator for opt-in evidence and no longer fabricates a generic statement that consent was reviewed.
 
-## Landing page and authentication visual refresh
+### Validation performed
 
-- Rebuilt the first landing-page fold as a deep-blue, technology-themed hero with a translucent blue navigation header.
-- Repositioned the product demonstration to the left and added an animated illustrative workspace preview with task progress, activity states and floating status cards.
-- Added a paced typewriter reveal for the headline emphasis, with reduced-motion accessibility support.
-- Kept the remaining public marketing sections white/light and retained the existing platform content and signup actions.
-- Reworked the authentication entry screen to use a white background, a dedicated top header with a blue login/create-account action, and a wider form wrapper with improved desktop and mobile sizing.
-- Validation: 19 automated tests pass; backend and worker syntax checks pass; JSX transpilation reports zero diagnostics. A full Vite production build was not run in this environment.
+- `npm test`: 15 tests passed, 0 failed (including the new consent permission/evidence regression test).
+- `npm run check`: Express server, integration adapters and worker syntax checks passed.
+- TypeScript JSX transpilation diagnostics for `src/main.jsx`: 0.
+- Full Vite production build: not verified; dependency installation timed out and Vite is not installed in this environment.
+- Live Supabase migration/RLS, provider send/receive, email delivery, and Render deployment: not verified because no project credentials or live service access were available.
+
+### Remaining completion requirements
+
+This is a functional hardening increment, not a claim that every module is production-complete. The outstanding work documented in the automation and business-growth audits remains: billing and verified entitlements, additional official channel adapters, social publishing, workflow branching/actions, advanced CRM and content workflows, expense management, complete analytics, team administration, notification delivery, and production browser acceptance testing. External services must be configured and tested with the account owner before they can be marked live.

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { installAcquisitionRoutes } from './acquisition.js';
 import { installFacebookRoutes } from './facebook.js';
 import { installNativeMessagingRoutes } from './native-messaging.js';
-import { installExternalToolRoutes } from './external-tools.js';
+import { installAiImageStudioRoutes } from './ai-image-studio.js';
 
 dotenv.config();
 const app = express();
@@ -23,11 +23,11 @@ app.use(cors({
   },
   methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'DELETE'],
 }));
-app.use(express.json({ limit: '256kb', verify(req, res, buf) { req.rawBody = Buffer.from(buf); } }));
+app.use(express.json({ limit: '20mb', verify(req, res, buf) { req.rawBody = Buffer.from(buf); } }));
 installAcquisitionRoutes(app);
 installFacebookRoutes(app);
 installNativeMessagingRoutes(app);
-installExternalToolRoutes(app);
+installAiImageStudioRoutes(app);
 const aiRate = new Map();
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function safeAggregate(payload={}) {
@@ -100,10 +100,10 @@ app.get('/api/readiness', (_req, res) => {
   const supabaseConfigured = Boolean(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY);
   res.status(supabaseConfigured ? 200 : 503).json({
     product: 'MarketPilot', release: '2.0.0', ready: supabaseConfigured,
-    authentication: 'supabase_auth', workspacePersistence: 'workspace_id_scoped_jsonb_with_rls', teamWorkspaces: 'migration_required', subscriptions: 'billing_not_configured', externalTools: 'migration_011_required',
+    authentication: 'supabase_auth', workspacePersistence: 'workspace_id_scoped_jsonb_with_rls', teamWorkspaces: 'migration_required', subscriptions: 'billing_not_configured',
     liveSocialMessaging: false, facebookPageMessenger: process.env.META_APP_ID && process.env.META_APP_SECRET && process.env.META_REDIRECT_URI && process.env.META_WEBHOOK_VERIFY_TOKEN ? 'configured_requires_meta_review_and_live_test' : 'requires_meta_app_credentials', liveSocialResearch: Boolean(process.env.GOOGLE_PLACES_API_KEY), liveAiExecution: false,
     livePaymentVerification: false, businessGrowthSchema: 'database/migrations/004_business_growth_platform.sql', operatorControlSchema: 'database/migrations/006_autonomous_operator_control.sql', operatorAuthority: 'persistent_action_level_rules', operatorActivity: 'audited_background_review', aiCmo: process.env.OPENAI_API_KEY ? 'configured' : 'requires_OPENAI_API_KEY', automationQueue: 'database/migrations/003_autonomous_marketing_engine.sql', automationWorker: 'separate_render_background_worker_required', liveSocialPublishing: false, liveLeadMessaging: false, liveMultiPlatformProspectDiscovery: false, liveSalesInbox: false, livePaymentVerification: false, acquisitionApi: 'enabled_when_migration_007_applied', googlePlaces: process.env.GOOGLE_PLACES_API_KEY ? 'configured_requires_runtime_test' : 'requires_GOOGLE_PLACES_API_KEY', credentialEncryption: process.env.MARKETPILOT_CREDENTIAL_KEY ? 'configured' : 'requires_MARKETPILOT_CREDENTIAL_KEY',
-    note: 'Apply migrations 002, 003, 004, 005, 006, 007, 008, 009, 010 and 011, then configure the Meta Page webhook and deploy the separate paid background worker with server-only service-role credentials. Social publishing, lead messaging and billing remain unavailable until official integrations are configured and tested.',
+    note: 'Apply migrations 002, 003, 004, 005, 006, 007, 008 and 009, then configure the Meta Page webhook and deploy the separate paid background worker with server-only service-role credentials. Social publishing, lead messaging and billing remain unavailable until official integrations are configured and tested.',
   });
 });
 
