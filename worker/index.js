@@ -95,6 +95,57 @@ async function execute(job) {
       return { status: 'monitored', summary };
     }
     case 'campaign_report': {
+      if (job.payload?.operatorReview) {
+        const payload = await loadWorkspacePayload(job.workspace_id);
+        const customers = Array.isArray(payload.customers) ? payload.customers : [];
+        const sales = Array.isArray(payload.sales) ? payload.sales : [];
+        const followups = customers.filter(c => c.stage === 'Follow-up' && !['Do not contact','Not interested'].includes(c.stage) && c.consent !== 'Opted out');
+        const suppressed = customers.filter(c => ['Do not contact','Not interested'].includes(c.stage) || c.consent === 'Opted out');
+        const rulesResult = await db.from('operator_authority_rules').select('action_key,authority').eq('workspace_id', job.workspace_id);
+        if (rulesResult.error) throw rulesResult.error;
+        const authority = Object.fromEntries((rulesResult.data || []).map(r => [r.action_key, r.authority]));
+        const result = {
+          status: 'operator_review_completed',
+          crmProspectsReviewed: customers.length,
+          followUpCandidates: followups.length,
+          suppressedFromContact: suppressed.length,
+          recordedSales: sales.filter(s => s.status === 'Received').length,
+          actionsTaken: [],
+          observations: [
+            `${followups.length} existing CRM records are in the Follow-up stage and need human/context review before contact.`,
+            `${suppressed.length} records are suppressed by stage or opt-out status and must not be contacted.`,
+            'No external prospect search, outreach, customer record mutation, payment verification or marketing spend was performed.'
+          ],
+          authorityRulesLoaded: Object.keys(authority).length
+        };
+        const { error: activityError } = await db.from('operator_activity').insert({
+          workspace_id: job.workspace_id, job_id: job.id, action_key: 'crm_prospect_review',
+          outcome: 'observation', summary: `Reviewed ${customers.length} CRM prospects; ${followups.length} follow-ups need review.`,
+          rationale: 'Scheduled background review of the existing workspace CRM. Suppression stages and opt-out flags were excluded from follow-up candidates.',
+          rule_authority: 'system', details: result
+        });
+        if (activityError) throw activityError;
+        await recordEvent(job.workspace_id, job.id, 'operator_review', 'info', 'Background prospect review completed.', result);
+        return result;
+      }
+      if (job.payload?.workflowId) {
+        const { data: workflow, error } = await db.from('marketing_workflows')
+          .select('id,name,description,definition,status').eq('id', job.payload.workflowId)
+          .eq('workspace_id', job.workspace_id).single();
+        if (error) throw error;
+        if (workflow.status === 'archived' || workflow.status === 'paused') throw new Error('This workflow is paused or archived.');
+        const nodes = Array.isArray(workflow.definition?.nodes) ? workflow.definition.nodes : [];
+        if (!nodes.length || nodes.length > 30) throw new Error('Workflow must contain between 1 and 30 steps.');
+        const allowed = new Set(['trigger','condition','review','task','content']);
+        for (const node of nodes) if (!allowed.has(node.type)) throw new Error(`Unsupported workflow step: ${node.type}`);
+        const result = { status: 'workflow_validated_for_review', workflowId: workflow.id,
+          workflowName: workflow.name, stepCount: nodes.length,
+          steps: nodes.map((node, index) => ({ order: index + 1, type: node.type, title: String(node.title || '').slice(0, 120) })),
+          note: 'Validation only. No customer data was changed, no content was published, no messages were sent and no money was spent.' };
+        await recordEvent(job.workspace_id, job.id, 'workflow_validation', 'info',
+          `Workflow validated for review: ${workflow.name}.`, result);
+        return result;
+      }
       const payload = await loadWorkspacePayload(job.workspace_id);
       const summary = campaignSummary(payload, job.payload?.campaignId);
       await recordEvent(job.workspace_id, job.id, 'campaign_report', 'info',
@@ -117,7 +168,7 @@ async function heartbeat(status = 'running') {
   if (now - lastHeartbeat < heartbeatMs && status === 'running') return;
   const { error } = await db.rpc('worker_heartbeat', {
     p_worker_id: workerId, p_status: status,
-    p_details: { version: '1.0.0', poll_ms: pollMs, node: process.version },
+    p_details: { version: '2.0.0', poll_ms: pollMs, node: process.version },
   });
   if (error) console.error('[worker] heartbeat failed:', error.message);
   lastHeartbeat = now;

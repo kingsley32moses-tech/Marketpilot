@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.cwd();
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+test('v2 acquisition migration is additive and workspace scoped',()=>{
+ const sql=read('database/migrations/007_multiplatform_acquisition.sql');
+ for(const table of ['mp_channel_connections','mp_prospects','mp_prospect_identities','mp_conversations','mp_messages','mp_consent_records','mp_discovery_runs','mp_operator_activity','mp_autonomy_rules']) assert.match(sql,new RegExp(`create table if not exists ${table}`));
+ assert.match(sql,/enable row level security/i);
+ assert.match(sql,/workspace_members wm/);
+});
+test('acquisition API authenticates and checks workspace membership',()=>{
+ const api=read('server/acquisition.js');
+ assert.match(api,/auth\.getUser\(token\)/);
+ assert.match(api,/workspace_members/);
+ assert.match(api,/eq\('workspace_id',wid\)/);
+});
+test('outbound messages require recorded opt-in and verified provider',()=>{
+ const api=read('server/acquisition.js');
+ assert.match(api,/p\.consent_status!=='opted_in'/);
+ assert.match(api,/c\.status!=='verified'/);
+ assert.match(api,/MARKETPILOT_DAILY_MESSAGE_LIMIT/);
+});
+test('provider credentials use authenticated encryption',()=>{
+ const api=read('server/acquisition.js');
+ assert.match(api,/aes-256-gcm/);
+ assert.match(api,/createCipheriv/);
+ assert.match(api,/createDecipheriv/);
+});
+test('frontend exposes acquisition network and provider status',()=>{
+ const ui=read('src/main.jsx');
+ assert.match(ui,/AcquisitionNetwork/);
+ assert.match(ui,/Acquisition network/);
+ assert.match(ui,/Record opt-in/);
+});
+
+test('integration secrets are server-only and removed from workspace metadata',()=>{
+ const sql=read('database/migrations/008_server_only_integration_secrets.sql');
+ assert.match(sql,/create table if not exists mp_integration_secrets/i);
+ assert.match(sql,/revoke all on table mp_integration_secrets from anon, authenticated/i);
+ assert.match(sql,/drop column encrypted_credentials/i);
+ assert.match(sql,/grant all on table mp_integration_secrets to service_role/i);
+});
+test('platform catalog does not advertise unimplemented publishing or messaging',()=>{
+ const api=read('server/acquisition.js');
+ assert.match(api,/publishing:false/);
+ assert.match(api,/not_implemented/);
+ assert.match(api,/credential activation is currently supported only for WhatsApp and Telegram/i);
+});
+
+test('Facebook Messenger adapter implements Page OAuth, signed webhooks, inbox and send endpoints', async () => {
+  const fs = await import('node:fs');
+  const source = fs.readFileSync(new URL('../server/facebook.js', import.meta.url), 'utf8');
+  for (const marker of ['META_APP_ID', 'pages_messaging', 'x-hub-signature-256', '/webhook', '/inbox', '/messages/send', '/sync-history', 'message_echoes', 'human_takeover', 'facebook_native_human', 'facebook_messenger_ai_reply', '24 * 60 * 60 * 1000']) assert.ok(source.includes(marker), `missing ${marker}`);
+  assert.ok(source.includes("authority !== 'autonomous'"));
+  assert.ok(source.includes("process.env.FACEBOOK_MESSENGER_AUTO_REPLY !== 'true'"));
+});
+
+test('Facebook Page Messenger migration keeps OAuth tokens in service-role-only storage', async () => {
+  const fs = await import('node:fs');
+  const migration = fs.readFileSync(new URL('../database/migrations/009_facebook_messenger_inbox.sql', import.meta.url), 'utf8');
+  assert.ok(migration.includes('mp_fb_oauth_sessions'));
+  assert.ok(migration.includes('add column if not exists metadata jsonb'));
+  assert.ok(migration.includes('revoke all on table mp_fb_oauth_sessions from anon, authenticated'));
+  assert.ok(migration.includes('grant all on table mp_fb_oauth_sessions to service_role'));
+});

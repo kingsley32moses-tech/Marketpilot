@@ -55,7 +55,7 @@ Set these Render environment variables before building:
 
 Never put the Supabase `service_role` key in the browser, Vite variables, GitHub or this repository. The frontend uses the publishable/anon key. RLS and narrowly scoped security-definer RPCs are the access boundary.
 
-In Supabase Authentication, enable Email and configure the production Site URL and redirect URLs. Email confirmation is controlled by the Supabase Auth project setting. Password reset links must also be allowed by the configured redirect URL policy.
+In Supabase Authentication, enable Email and configure the production Site URL and redirect URLs. Email confirmation is controlled by the Supabase Auth project setting. Password reset links must also be allowed by the configured redirect URL policy. See [AUTHENTICATION_SETUP.md](./AUTHENTICATION_SETUP.md) for the immediate-access trade-off: Supabase does not issue an unverified-email password session; disabling Confirm email auto-confirms the address in Supabase.
 
 ## Render deployment
 
@@ -200,3 +200,164 @@ The v1.5.0 update adds a first-run business setup panel, a first-campaign milest
 No database migration is required. New onboarding and notification-read state are stored as additive fields in the existing workspace document payload. Authentication, workspace membership, roles, subscriptions and the v1.4.0 automation queue are retained.
 
 Important: notifications are in-app only; campaign creation saves drafts; social publishing, outbound messaging, live channel analytics, billing checkout and a dedicated conversational AI CMO workspace are not connected in this archive. Approved legal documents and a verified support contact must be supplied before commercial launch. See `DESIGN_UX_AUDIT.md` for the page-by-page audit, implemented changes, verification results and remaining gaps.
+
+
+## Business growth platform foundation (v1.6.0)
+
+This release adds an initial real AI CMO and workspace-scoped business-growth data foundation. It is an incremental release, not completion of every capability in the larger Business Growth Platform specification.
+
+### Added in v1.6.0
+
+- **AI CMO workspace:** a dedicated strategy conversation area, persistent conversation/message history and a workspace context panel.
+- **Authenticated AI endpoint:** `POST /api/ai/cmo` verifies the Supabase access token, confirms membership in the requested workspace, validates the conversation belongs to that workspace, and loads the saved workspace records through the user's RLS-scoped Supabase client before calling OpenAI.
+- **Workspace marketing memory:** owners/admins can edit a structured profile (business summary, products/services, audience, objectives, brand voice and content rules). It is stored per workspace, not per user.
+- **Aggregate-only business context:** customer names, phone numbers, emails and other direct customer contact details are not sent to the AI endpoint. The endpoint supplies counts, pipeline totals, received revenue totals, campaign summaries, content summaries, business knowledge and saved competitor notes.
+- **Competitor intelligence records:** add, list, mark reviewed and delete manually researched competitor profiles. This is not an automated website/social monitoring service. Record sources and dates in the notes.
+- **Additive database foundation:** migration 004 adds AI memory, conversation/message history, growth recommendation records, competitor profiles, budget records, workflow definitions, channel-connection metadata and workspace audit-event tables. All are workspace-keyed with RLS. Channel connection metadata is read-only to authenticated clients; provider integrations must write verified connections server-side.
+
+### New server environment variables
+
+- `OPENAI_API_KEY` — required on the web service to enable AI CMO responses. Keep it server-side; never prefix it with `VITE_`.
+- `OPENAI_MODEL` — optional model selector; defaults to `gpt-4.1-mini`.
+- The server uses the existing `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` values to validate user sessions and query workspace data with the user's bearer token. No service-role key is needed by the web AI route.
+- The background worker can separately receive `OPENAI_API_KEY` to support its existing AI recommendation job. The worker's Supabase service-role key remains worker-only.
+
+### Migration and deployment
+
+Apply migrations in order: `002_team_workspaces.sql`, `003_autonomous_marketing_engine.sql`, then `004_business_growth_platform.sql`. Do not skip the earlier workspace and automation migrations. Deploy the web service with `OPENAI_API_KEY` configured if AI CMO is required. The endpoint returns a clear 503 when the key is absent; the UI does not fabricate an AI answer. The AI CMO is advisory only: it does not publish, message customers, spend money, alter campaigns or execute workflows.
+
+### Current capability boundaries
+
+| Capability | v1.6.0 status |
+|---|---|
+| AI CMO chat and persistent history | Implemented, requires OpenAI key and migration 004 |
+| Workspace-scoped marketing memory | Implemented, owner/admin editable |
+| Competitor profile records | Implemented as manual research notes; no automated monitoring |
+| Existing CRM | Retained; lead records remain workspace document data |
+| Existing content studio | Retained as draft creation; no live publishing |
+| Existing worker | Retained for internal monitoring and review jobs |
+| Growth recommendation table | Schema foundation only; no full recommendation lifecycle UI |
+| Marketing budget table | Schema foundation only; no external spend enforcement |
+| Visual workflow definitions | Schema foundation only; no drag/drop builder or execution engine |
+| Channel connection records | Schema foundation only; no OAuth providers or verified channel integrations |
+| ROI attribution | Existing manual sales records only; no ad-platform attribution or spend data |
+| Customer retention automation | Not implemented; messaging remains blocked without verified consent and provider integrations |
+| Agency/client management | Multiple workspaces and team invitations exist; no dedicated agency client-management console |
+| Subscription checkout/entitlement catalogue | Not implemented; existing subscription records remain readiness only |
+| Platform administrator control center | Not implemented |
+
+### AI safety and privacy
+
+The AI route requires a valid authenticated Supabase session and active workspace membership. It rejects malformed workspace/conversation identifiers, applies a per-session in-memory request limit, and only reads records through RLS. The prompt explicitly forbids inventing performance data or claiming external execution. Do not put provider secrets in browser variables. Review your OpenAI data handling settings and customer privacy disclosures before enabling this for real customer workspaces.
+
+### Verification for v1.6.0
+
+Run `npm install --include=dev`, `npm run check:worker`, `node --check server/index.js` and `npm run build`. Against a non-production Supabase project, apply migration 004 and verify: (1) member can open a conversation in their workspace; (2) analyst can read but cannot insert messages; (3) user from a different workspace cannot read the conversation or memory; (4) only owner/admin can update marketing memory; (5) competitor records persist and remain workspace-scoped; (6) AI route rejects missing/invalid tokens, unauthorized workspace IDs and invalid conversation IDs; (7) AI route returns 503 without the key; (8) AI responses are persisted with `externalActionsExecuted:false`. No production Supabase, OpenAI provider, or cross-tenant live test is claimed by this source package.
+
+
+## v1.7.0 — Visual workflow builder
+
+- Adds a workspace-scoped Workflow builder for ordered internal process steps (manual start, condition, human review, internal task and content brief).
+- Saves workflow definitions in `marketing_workflows` using the existing RLS-protected table from migration 004.
+- Adds migration `005_workflow_builder_worker_access.sql` so the isolated service-role worker can read saved workflows for validation.
+- Workflow validation is queued through the existing persistent `automation_jobs` queue using the existing `campaign_report` job type. The worker checks workspace ownership, workflow status and allowed node types, then writes an `automation_events` record.
+- Validation is not workflow automation execution: it does not change CRM records, publish content, send messages, connect providers or spend money. A live worker, active subscription and enabled Marketing engine are still required to process queued validations.
+
+Apply database migrations in order: 002, 003, 004, then 005.
+
+## v1.8.0 — Autonomous operator control foundation
+
+This release adds a workspace-scoped Business Operator control center, persisted action-level authority (`independent`, `approval`, `prohibited`), approval records, an operator activity feed, and a background CRM review job that reuses the existing workspace customer records. It does not create a duplicate prospect CRM.
+
+Apply migrations in order: `002_team_workspaces.sql`, `003_autonomous_marketing_engine.sql`, `004_business_growth_platform.sql`, `005_workflow_builder_worker_access.sql`, then `006_autonomous_operator_control.sql`.
+
+The background review job reads existing CRM entries and records a review summary. It does not discover people on external platforms, send messages, publish posts, modify customer stages, verify payments or spend money. Live Facebook/Instagram/LinkedIn/X/Reddit/TikTok/Google integrations require official API/OAuth applications, scopes, provider approval and workspace token storage/refresh/revocation implementation; none are supplied by this source archive. Do not set an authority rule to Independent as a substitute for those integrations.
+
+The existing `SUPABASE_SERVICE_ROLE_KEY` remains server/worker-only. Never expose it through `VITE_` variables. The separate Render background worker must be deployed for queued reviews to run when the browser is closed.
+
+
+## MarketPilot v2.0.0 — acquisition network
+
+### Added in this build
+- Additive migration `database/migrations/007_multiplatform_acquisition.sql` creates workspace-scoped provider connections, prospects, identity references, conversations, messages, consent records, discovery runs, operator activity and autonomy-rule storage.
+- RLS policies scope records to `workspace_members`.
+- `/api/acquisition` routes authenticate Supabase bearer sessions and verify workspace membership before reads/writes.
+- Provider credentials are encrypted with AES-256-GCM before storage. Generate `MARKETPILOT_CREDENTIAL_KEY` using `openssl rand -base64 32`. Keep it only in the server environment; losing it makes stored credentials undecryptable.
+- Google Places Text Search (New) can discover business listings using a server-only `GOOGLE_PLACES_API_KEY`; source evidence is stored with prospects.
+- A unified prospect view and connection-status UI is available under Acquisition network.
+- WhatsApp Cloud API and Telegram send adapters are implemented behind verified-connection and explicit recorded opt-in gates. Provider account verification calls Meta Graph API or Telegram getMe before the status can become verified. Workspace daily outbound limit defaults to 30 and can be lowered with `MARKETPILOT_DAILY_MESSAGE_LIMIT`.
+- Existing frontend, authentication, workspace documents, CRM, campaigns, AI CMO, worker and migrations 002–006 are retained.
+
+### Required environment variables
+Existing:
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (frontend build)
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY` (server session verification)
+- `SUPABASE_SERVICE_ROLE_KEY` (background worker only)
+- `OPENAI_API_KEY`, `OPENAI_MODEL` (AI CMO/worker)
+- `APP_ORIGIN`, `PORT`, `NODE_ENV`
+
+New:
+- `MARKETPILOT_CREDENTIAL_KEY` — base64-encoded 32-byte AES-256 key; server only.
+- `GOOGLE_PLACES_API_KEY` — Google Places API (New) key with billing and API restrictions enabled.
+- `MARKETPILOT_DAILY_MESSAGE_LIMIT` — optional hard cap; default 30.
+
+### Database and deployment
+1. Apply migrations in order: 002, 003, 004, 005, 006, 007, then 008_server_only_integration_secrets.sql. Migration 008 moves encrypted provider credentials into a server-only table. Set SUPABASE_SERVICE_ROLE_KEY on the web service as a secret environment variable (never VITE-prefixed).
+2. Deploy the Express service and separate worker. The worker still requires `SUPABASE_SERVICE_ROLE_KEY`.
+3. Set the same credential encryption key on every web-server instance that needs to decrypt saved integration credentials.
+4. Configure Google Places API (New), billing, and key restrictions.
+5. Configure provider credentials from Acquisition network. Saving credentials yields `authorized_unverified`; use Verify with provider to test WhatsApp or Telegram and promote a successful connection to `verified`.
+6. Do not manually set a provider to `verified` until the provider account, scopes, webhook, and send/receive behavior have been tested.
+
+### Provider status and limitations
+- Google Places: a real Text Search adapter is implemented; it requires the key and an external API test. It is business listing discovery, not consent to contact.
+- WhatsApp Cloud API: outbound text adapter is implemented; requires Meta app/business setup, phone number ID, access token, verified connection status and recipient opt-in. Template/session policy and Meta review still apply.
+- Telegram: outbound send adapter is implemented; requires bot token, chat ID and recipient opt-in. A bot cannot initiate arbitrary conversations; users generally must start it first.
+- Facebook Pages/Messenger, Instagram, LinkedIn, TikTok, X and Reddit: connection status catalog only in this build. OAuth, webhooks, provider-specific publishing and discovery are not represented as operational.
+- Google Search, approved directories and third-party lead providers: status catalog only; no unsupported scraping or unapproved data acquisition is used.
+- Other than the Facebook Page Messenger adapter documented below, inbound provider webhook receivers, OAuth callback flows, live publishing, billing verification, cross-provider identity auto-merge, revenue attribution and AI autonomous sales execution are not claimed operational.
+- No deployment URL or provider credentials were supplied, so no live provider or deployment verification has been performed.
+
+### Verification commands
+- `npm run check` — backend and worker syntax checks.
+- `npm run build` — frontend production bundle.
+- `npm test` — runs the project Node test suite. The added Facebook checks are source-level contract tests, not a substitute for Meta live integration testing.
+
+
+## v2.0.0 security update (migration 008)
+
+Apply `database/migrations/008_server_only_integration_secrets.sql` after migration 007. It moves encrypted provider credentials into `mp_integration_secrets`, revokes access from `anon` and `authenticated`, and removes the secret column from workspace-readable integration metadata. Set `SUPABASE_SERVICE_ROLE_KEY` on the web service as a server-only environment variable; it must never use a `VITE_` prefix. Live credential setup is currently implemented only for WhatsApp Business Cloud API and Telegram Bot API. Other listed platforms are catalogued but not active integrations.
+
+
+## Facebook Page Messenger inbox synchronization (migration 009)
+
+MarketPilot includes a Facebook **Page** Messenger adapter. It does not connect a personal Facebook profile for automated messaging. The adapter uses Meta OAuth, stores Page/user access tokens encrypted in the server-only `mp_integration_secrets` table, subscribes the authorized Page to Messenger webhooks, synchronizes inbound messages and Page message echoes, and sends replies through the Page identity.
+
+### Required setup
+
+1. Apply `database/migrations/009_facebook_messenger_inbox.sql` after migrations 002–008.
+2. Configure a Meta developer app with the Facebook Login/OAuth and Messenger API products. Add the exact redirect URI from `META_REDIRECT_URI` to the app's valid OAuth redirect URIs.
+3. Request the Page permissions `pages_show_list`, `pages_messaging`, `pages_manage_metadata`, and `pages_read_engagement`. Meta app review/advanced access and business verification may be required before production use.
+4. Configure the Meta Webhooks product for the **Page** object with callback URL `https://YOUR-DOMAIN/api/facebook/webhook` and the same `META_WEBHOOK_VERIFY_TOKEN`. Subscribe to `messages`, `message_echoes`, `messaging_postbacks`, `message_deliveries`, and `message_reads`.
+5. Set server-only `META_APP_ID`, `META_APP_SECRET`, `META_REDIRECT_URI`, `META_WEBHOOK_VERIFY_TOKEN`, `META_GRAPH_VERSION` (default `v26.0`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `MARKETPILOT_CREDENTIAL_KEY`. Never use a `VITE_` prefix for secrets.
+6. As a workspace owner/admin, call `GET /api/facebook/oauth/start?workspaceId=...` with the user's Supabase bearer token, then redirect the browser to the returned `authorizationUrl`. The callback connects the selected authorized Page.
+7. Confirm the connection appears as verified, then test from a real external Messenger account. Meta must deliver the webhook for the Page.
+
+### API routes
+
+- `GET /api/facebook/oauth/start?workspaceId=...` — create an OAuth authorization URL.
+- `GET /api/facebook/oauth/callback` — Meta OAuth callback.
+- `GET /api/facebook/webhook` and `POST /api/facebook/webhook` — Meta webhook verification and signed event receiver.
+- `GET /api/facebook/inbox?workspaceId=...` — fetch synchronized Page conversations and message history.
+- `POST /api/facebook/sync-history` — import the first 50 conversations and up to 100 messages per conversation returned by Meta.
+- `POST /api/facebook/messages/send` — send a Page reply to an open conversation within the standard 24-hour response window. Body: `{ "workspaceId": "...", "conversationId": "...", "text": "..." }`.
+- `POST /api/facebook/conversations/:id/takeover` — pause MarketPilot AI replies for a conversation.
+- `POST /api/facebook/conversations/:id/resume-ai` — resume AI replies (owner/admin only).
+
+### Autonomous replies and handover
+
+AI auto-replies are OFF by default. To enable, set `FACEBOOK_MESSENGER_AUTO_REPLY=true` and create an enabled workspace autonomy rule with `action_key='facebook_messenger_ai_reply'`, `authority='autonomous'`. Example owner-controlled SQL after migration 006: `insert into mp_autonomy_rules(workspace_id,action_key,authority,daily_limit,enabled) values ('YOUR-WORKSPACE-UUID','facebook_messenger_ai_reply','autonomous',100,true) on conflict(workspace_id,action_key) do update set authority='autonomous',daily_limit=100,enabled=true;` Use a suitable limit and only enable this after reviewing your reply policy. Replies are sent only in the standard 24-hour response window. MarketPilot does not use prohibited workarounds or imply that an unavailable message tag is supported. A new Page inbox message echo that was not created by MarketPilot is treated as a human reply and changes the conversation to `human_takeover`. Human takeover through MarketPilot also pauses AI replies.
+
+### Limitations and verification
+
+Meta app review, permissions, Page role/task access, webhook delivery, Page subscription and live tokens are external prerequisites. This source implementation has not been live-tested against a Meta app or real Page. `sent` means Meta's send API accepted the request; delivery/read receipts are updated only when corresponding webhook events arrive. Attachment payloads are retained as a descriptive placeholder; full media download/rendering is not implemented.

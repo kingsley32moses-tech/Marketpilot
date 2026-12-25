@@ -126,3 +126,13 @@ Reviewed the supplied `MarketPilot_Render_Supabase_v1.2.0.zip` source: React/Vit
 - Expanded public product explanation and journey.
 - Keyboard focus, reduced-motion and responsive layout refinements.
 - See `DESIGN_UX_AUDIT.md` for audit findings and unimplemented capabilities.
+
+
+## v1.6.0 Business Growth Platform expansion
+
+- Added dedicated authenticated AI CMO endpoint and persistent workspace chat UI. Requires `OPENAI_API_KEY` and migration 004.
+- Added workspace-specific marketing knowledge profile with owner/admin editing and RLS.
+- Added manual competitor intelligence records; no automated external monitoring.
+- Added additive schema foundations for recommendations, budgets, workflows, channel connection metadata and audit events.
+- Existing CRM/content/finance/worker functions retained without claiming live provider functionality.
+- Not yet implemented: visual workflow execution, live channel OAuth/publishing, retention messaging, ad-spend/ROI attribution, admin control center, agency client console, subscription checkout and fully automated growth recommendation lifecycle.

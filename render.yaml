@@ -15,6 +15,22 @@ services:
         sync: false
       - key: VITE_SUPABASE_ANON_KEY
         sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: MARKETPILOT_CREDENTIAL_KEY
+        sync: false
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+      - key: MARKETPILOT_DAILY_MESSAGE_LIMIT
+        value: "30"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
 
   # Background workers have no free compute tier on Render. Use Starter or higher.
   - type: worker
@@ -34,5 +50,7 @@ services:
         value: "5000"
       - key: WORKER_HEARTBEAT_MS
         value: "15000"
+      - key: OPENAI_API_KEY
+        sync: false
       - key: OPENAI_MODEL
         value: gpt-4.1-mini
