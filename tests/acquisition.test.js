@@ -65,3 +65,28 @@ test('Facebook Page Messenger migration keeps OAuth tokens in service-role-only 
   assert.ok(migration.includes('revoke all on table mp_fb_oauth_sessions from anon, authenticated'));
   assert.ok(migration.includes('grant all on table mp_fb_oauth_sessions to service_role'));
 });
+
+
+test('native messaging migration adds webhook dedupe and sync audit tables without replacing inbox tables',()=>{
+ const sql=read('database/migrations/010_native_messaging_webhooks.sql');
+ for(const table of ['mp_webhook_events','mp_sync_history']) assert.match(sql,new RegExp(`create table if not exists ${table}`));
+ assert.ok(sql.includes('unique(provider, provider_event_id)'));
+ assert.match(sql,/enable row level security/i);
+ assert.match(sql,/revoke all on table mp_webhook_events from anon, authenticated/i);
+ assert.match(sql,/alter table mp_conversations add column if not exists customer_notes/i);
+});
+test('native WhatsApp and Telegram adapters verify signed or secret-token webhooks and enforce send eligibility',()=>{
+ const api=read('server/native-messaging.js');
+ assert.match(api,/x-hub-signature-256/);
+ assert.match(api,/x-telegram-bot-api-secret-token/);
+ assert.match(api,/mp_webhook_events/);
+ assert.ok(api.includes("prospect.consent_status!=='opted_in'"));
+ assert.ok(api.includes('24*60*60*1000'));
+ assert.match(read('server/acquisition.js'),/setWebhook/);
+});
+test('WhatsApp and Telegram are not marked verified until live provider verification',()=>{
+ const api=read('server/acquisition.js');
+ assert.match(api,/getMe/);
+ assert.match(api,/setWebhook/);
+ assert.match(api,/external_account_id:accountId/);
+});

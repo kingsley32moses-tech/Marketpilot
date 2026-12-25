@@ -361,3 +361,97 @@ AI auto-replies are OFF by default. To enable, set `FACEBOOK_MESSENGER_AUTO_REPL
 ### Limitations and verification
 
 Meta app review, permissions, Page role/task access, webhook delivery, Page subscription and live tokens are external prerequisites. This source implementation has not been live-tested against a Meta app or real Page. `sent` means Meta's send API accepted the request; delivery/read receipts are updated only when corresponding webhook events arrive. Attachment payloads are retained as a descriptive placeholder; full media download/rendering is not implemented.
+
+
+## v2.0.0 native messaging extension (WhatsApp + Telegram)
+
+The native messaging extension is additive. It preserves the existing Facebook Page Messenger adapter, React/Vite application, Express API, Supabase authentication, workspace membership checks and the existing prospect/conversation/message tables.
+
+### What is implemented in source
+
+- **WhatsApp Cloud API:** server-side credential verification, signed webhook verification using Meta `X-Hub-Signature-256`, inbound message and delivery/read-status synchronization, deduplicated webhook events, unified inbox history, and outbound text replies through the official Cloud API.
+- **Telegram Bot API:** bot identity verification, automatic `setWebhook` registration using Telegram's secret-token header, inbound message synchronization, unified inbox history and outbound text replies through the official Bot API.
+- Native WhatsApp and Telegram inbox views include platform/customer identity, message history, timestamps/status, search, conversation open/close, and customer notes.
+- Outbound messaging is blocked unless the provider is verified and the customer has a recorded opt-in. WhatsApp free-form replies are blocked outside the 24-hour customer-service window. Telegram requires a customer who has initiated a bot conversation.
+- New migration `010_native_messaging_webhooks.sql` adds webhook idempotency, synchronization audit history, and additive conversation metadata. Existing tables are extended, not replaced.
+- Acquisition Network cards now expose implementation capabilities, required permissions, account identity, granted scopes, last verification time and last error.
+- WhatsApp remains `authorized_unverified` after token verification and is promoted to `verified` only after a valid signed inbound message arrives for its configured phone-number ID. Telegram is marked verified only after bot verification and successful webhook registration.
+
+### Deployment steps for migration 010
+
+Back up the Supabase database first. Apply migrations in the existing sequence, including migrations 002 through 009 as required by the current deployment, then apply:
+
+`database/migrations/010_native_messaging_webhooks.sql`
+
+Do not re-run old migrations blindly against a modified production database; compare applied migration history first.
+
+### Server environment
+
+Keep these values server-side only:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `MARKETPILOT_CREDENTIAL_KEY` (keep the existing key; rotating it without re-encrypting stored credentials makes them unreadable)
+- `META_APP_SECRET` (also used to validate WhatsApp webhook signatures)
+- `WHATSAPP_WEBHOOK_VERIFY_TOKEN` (random verification token configured in Meta Webhooks)
+- `PUBLIC_API_URL` (deployed HTTPS API origin, e.g. `https://your-marketpilot-domain.example`)
+- Existing `META_APP_ID`, `META_REDIRECT_URI`, and `META_WEBHOOK_VERIFY_TOKEN` for Facebook
+
+### WhatsApp setup
+
+1. Create/configure a Meta app with the WhatsApp product and an eligible WhatsApp Business Account/phone number.
+2. In MarketPilot Acquisition Network, save encrypted credentials JSON containing `accessToken`, `phoneNumberId`, and optionally `apiVersion` (for example `v22.0`).
+3. Verify the provider. MarketPilot confirms that the token can access the phone-number object, but correctly leaves the integration in **Authorized · awaiting verification** until a signed inbound message arrives.
+4. In the Meta developer dashboard, configure the callback URL as `https://YOUR-DOMAIN/api/native/webhooks/whatsapp`, set the verify token to `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, subscribe to the `messages` field, and ensure the app is subscribed to the relevant WhatsApp Business Account webhook events.
+5. Complete Meta business/app verification and any required production permissions. Send a real inbound test message to the connected business number. The signed event promotes the integration to fully verified.
+6. A customer-service free-form reply is only available within the platform's 24-hour customer-service window. Approved template messaging outside that window is not implemented in this release.
+
+### Telegram setup
+
+1. Create a bot with Telegram's official BotFather and copy its bot token.
+2. In Acquisition Network, choose Telegram and save credentials JSON with `botToken` and a random `webhookSecret` (at least 16 characters; use letters and numbers). The secret is encrypted at rest.
+3. Set `PUBLIC_API_URL` to the deployed HTTPS API origin.
+4. Click **Verify with provider**. MarketPilot calls `getMe` and registers `https://YOUR-DOMAIN/api/native/webhooks/telegram` through Telegram `setWebhook`, including the secret-token header.
+5. Have a customer start the bot and send a real message. Telegram does not permit a bot to initiate a private conversation with an arbitrary user.
+
+### Platform capability truthfulness
+
+Facebook Page Messenger remains the existing native OAuth/webhook/inbox integration. Instagram DMs, TikTok Business Messaging, X DMs, YouTube comments/replies, LinkedIn, Reddit, Pinterest, Snapchat and Threads are still catalogue/requirements entries only in this package. They are not shown as connected, and no private-message or publishing capability is fabricated. Instagram needs its own eligible professional-account/API permissions and review path; that adapter is not yet implemented.
+
+### Validation boundary
+
+Run `npm run check` and `npm test` after extracting the updated package. These are source-level checks. This development environment does not have the user's Supabase project, Meta/WhatsApp Business assets, Telegram bot token, public webhook domain or provider approval. Therefore database application, real webhook delivery, real provider sends, OAuth review and live deployment cannot be claimed as tested here.
+
+
+## Native WhatsApp and Telegram messaging inbox (v2.0.0)
+
+The server includes native WhatsApp Cloud API and Telegram Bot API adapters. Apply
+`database/migrations/010_native_messaging_webhooks.sql` after migrations 002–009.
+The migration is additive and adds conversation notes/assignment/read metadata,
+platform permission records, webhook event/sync history and integration logs.
+
+### WhatsApp Cloud API
+- Save a WhatsApp permanent access token and Phone Number ID from the Meta developer app.
+- Set `WHATSAPP_WEBHOOK_VERIFY_TOKEN` on the web service (or reuse `META_WEBHOOK_VERIFY_TOKEN`).
+- In the Meta app, configure the callback URL `https://YOUR-DOMAIN/api/native/webhooks/whatsapp`,
+  subscribe to the `messages` field and complete required WhatsApp Business app review.
+- Run Verify in Acquisition Network. Phone-number verification is shown as
+  `authorized_unverified` until the first valid signed inbound message is received.
+- Replies from the inbox are limited to 24 hours after the latest customer message.
+  Approved message templates outside the service window are not implemented.
+
+### Telegram
+- Create a bot with BotFather. Save its bot token and a strong `webhookSecret` (at least
+  16 characters; letters, numbers, underscores and hyphens only).
+- Set `PUBLIC_API_URL` to the deployed HTTPS API origin.
+- Run Verify in Acquisition Network. MarketPilot checks the bot and registers the webhook
+  at `/api/native/webhooks/telegram`. The connection is fully verified after a valid
+  Telegram webhook update arrives.
+- A customer must start the bot before the bot can message them.
+
+### Platform truthfulness
+Instagram, TikTok, X, YouTube, LinkedIn, Reddit, Pinterest, Snapchat and Threads remain
+catalogue entries only in this package. YouTube is explicitly scoped to comments/replies,
+not private DMs; Threads is not represented as a private-message inbox. No credentials
+for these platforms are accepted as a live connection until their official adapters and
+permission flows are implemented.
