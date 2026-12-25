@@ -455,3 +455,8 @@ catalogue entries only in this package. YouTube is explicitly scoped to comments
 not private DMs; Threads is not represented as a private-message inbox. No credentials
 for these platforms are accepted as a live connection until their official adapters and
 permission flows are implemented.
+
+
+## External Tools & Execution Centre
+
+See [EXTERNAL_TOOLS_EXECUTION.md](./EXTERNAL_TOOLS_EXECUTION.md) for the connector request/response contract, deployment requirements, secure callback signing, worker setup, revision flow and customer delivery links. Apply database migration `011_external_tools_execution_hub.sql` after migration `010_native_messaging_webhooks.sql`.

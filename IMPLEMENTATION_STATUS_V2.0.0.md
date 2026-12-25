@@ -67,3 +67,30 @@ Instagram, TikTok, X, YouTube, LinkedIn, Reddit, Pinterest, Snapchat and Threads
 ## Remaining release gates
 
 A successful frontend production build, live migration test, authenticated workspace/role acceptance tests, provider webhook/send/receive tests, and Facebook regression test remain required before production release. This package does not claim those external checks have been completed.
+
+## AI Operations Command Center enhancement
+- Replaced the former AI Operations settings placeholder with a workspace-scoped monitoring center.
+- Displays provider connection state, account identifiers, conversation/message counts and unsupported catalogue-only platforms.
+- Adds a 15-second refresh loop for channel connections, conversations, message records, discovery runs, operator activity, automation jobs/events and AI CMO chat history.
+- Adds searchable activity feed, platform-by-platform view, read-only conversation transcript monitor, AI CMO transcript inspection and discovery query history.
+- Provides a direct handoff to Unified Inbox for replies and human takeover; the monitor itself does not send messages or change provider state.
+- Explicitly distinguishes recorded searches and actions from unlogged activity; it does not expose private model reasoning.
+
+
+## External Tools & Execution Centre (added)
+
+- Added workspace-scoped external tool connectors with server-side AES-256-GCM credential storage.
+- Added a persistent external task queue, worker submission, asynchronous status polling, signed HMAC callbacks, output collection, execution events, retry and revision flow.
+- Added deliverable review and administrator approval, plus a 30-day customer delivery page/link.
+- Added the `External tools` workspace screen, capability-based tool matching, provider setup instructions and the provider contract in `EXTERNAL_TOOLS_EXECUTION.md`.
+- Requires database migration `011_external_tools_execution_hub.sql`, `MARKETPILOT_CREDENTIAL_KEY` and `PUBLIC_API_URL` on web and worker services, and the separate worker to be running.
+- Generic API connector compatibility is not universal. OAuth-only, browser-only, proprietary or binary-upload providers need a dedicated adapter or a small bridge service implementing the documented contract. Returned assets are linked from their provider; this release does not copy their bytes into MarketPilot object storage.
+
+## Landing page and authentication visual refresh
+
+- Rebuilt the first landing-page fold as a deep-blue, technology-themed hero with a translucent blue navigation header.
+- Repositioned the product demonstration to the left and added an animated illustrative workspace preview with task progress, activity states and floating status cards.
+- Added a paced typewriter reveal for the headline emphasis, with reduced-motion accessibility support.
+- Kept the remaining public marketing sections white/light and retained the existing platform content and signup actions.
+- Reworked the authentication entry screen to use a white background, a dedicated top header with a blue login/create-account action, and a wider form wrapper with improved desktop and mobile sizing.
+- Validation: 19 automated tests pass; backend and worker syntax checks pass; JSX transpilation reports zero diagnostics. A full Vite production build was not run in this environment.

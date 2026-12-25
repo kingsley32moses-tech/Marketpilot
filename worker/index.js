@@ -2,6 +2,7 @@ import 'dotenv/config';
 import os from 'node:os';
 import process from 'node:process';
 import { createClient } from '@supabase/supabase-js';
+import { processExternalToolTask, pollExternalToolStatuses } from '../server/external-tools.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -174,6 +175,21 @@ async function heartbeat(status = 'running') {
   lastHeartbeat = now;
 }
 
+async function runExternalOne() {
+  const { data, error } = await db.rpc('claim_external_tool_task', { p_worker_id: workerId });
+  if (error) throw error;
+  const task = Array.isArray(data) ? data[0] : data;
+  if (!task) return false;
+  console.log(`[worker] external task ${task.id} (${task.task_type}) workspace=${task.workspace_id}`);
+  try { await processExternalToolTask(db, task, workerId); }
+  catch (error) {
+    await db.from('mp_external_tasks').update({ status: 'failed', error_message: String(error.message || 'External execution failed').slice(0, 500), updated_at: new Date().toISOString() }).eq('id', task.id);
+    await db.from('mp_external_task_events').insert({ workspace_id: task.workspace_id, task_id: task.id, event_type: 'failed', message: String(error.message || 'External execution failed').slice(0, 500), details: { workerId } });
+    console.error(`[worker] external task ${task.id} failed:`, error.message);
+  }
+  return true;
+}
+
 async function runOne() {
   const { data, error } = await db.rpc('claim_automation_job', { p_worker_id: workerId });
   if (error) throw error;
@@ -211,7 +227,9 @@ async function main() {
   while (!stopping) {
     try {
       await heartbeat('running');
-      const worked = await runOne();
+      await pollExternalToolStatuses(db);
+      const externalWorked = await runExternalOne();
+      const worked = externalWorked || await runOne();
       if (!worked) await wait(pollMs);
     } catch (error) {
       console.error('[worker] loop error:', error.message);
