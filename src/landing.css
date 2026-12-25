@@ -1,0 +1,29 @@
+.lp{background:#fff;color:#0b1b45;min-height:100vh}
+.lp span{color:#1e9bff}
+.lp-hero{background:radial-gradient(circle at 85% 30%,#0a3fb5,transparent 55%),#031450;color:#fff;padding:0 4% 40px}
+.lp nav,.lp-main,.lp-row,.lp footer,.lp-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lp nav{justify-content:space-between;padding:18px 0}
+.lp-brand{font-size:24px}
+.lp-links{display:flex;gap:26px}.lp-links a{color:inherit;text-decoration:none;font-weight:600}
+.lp-btn{background:#0b5cff;color:#fff;border:1px solid #0b5cff;border-radius:99px;padding:10px 18px;font-weight:700;cursor:pointer}
+.lp-btn.ghost{background:transparent;border-color:#8fb4ff}
+.lp-btn.light{background:#fff;color:#0b3fc0}
+.lp-btn.big{padding:15px 28px;font-size:16px}
+.lp-btn:disabled{opacity:.4}
+.lp-main{flex-wrap:nowrap;max-width:1200px;margin:auto}
+.lp-main>div{flex:1}
+.lp-main img{width:52%;-webkit-mask-image:radial-gradient(ellipse,#000 60%,transparent 76%);mask-image:radial-gradient(ellipse,#000 60%,transparent 76%)}
+.lp h1{font-size:clamp(42px,6vw,76px);line-height:1.05;margin:16px 0;color:#fff}
+.lp h1 small,.lp h1 em{display:block;font-size:.6em;font-style:normal}.lp h1 em{color:#1e9bff}
+.lp-pill{display:inline-block;border:1px solid #3d6fe0;border-radius:99px;padding:8px 16px}
+.lp-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:24px 4%}
+.lp-features article{border:1px solid #dbe6ff;border-radius:12px;padding:18px;text-align:center;background:#f7f9ff}
+.lp-features i{font-size:32px;font-style:normal}
+.lp-cta{justify-content:space-between;margin:0 4% 24px;padding:28px;border-radius:14px;background:linear-gradient(90deg,#062a86,#031450);color:#fff}
+.lp-cta h2{color:#fff;margin:0}
+.lp footer{justify-content:space-between;padding:20px 4%;border-top:1px solid #e3e9f5}
+.lp-overlay{position:fixed;inset:0;z-index:50;background:#020a2acc;display:grid;place-items:center;padding:16px}
+.lp-modal{position:relative;background:#fff;border-radius:14px;padding:24px;width:min(100%,440px)}
+.lp-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:26px;cursor:pointer}
+.lp-modal dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e3e9f5}.lp-modal dd{margin:0;font-weight:700;text-align:right}
+@media(max-width:800px){.lp-main{flex-direction:column}.lp-main img{width:100%}.lp-links{display:none}}

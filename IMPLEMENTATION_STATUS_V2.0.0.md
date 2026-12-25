@@ -98,3 +98,24 @@ A successful frontend production build, live migration test, authenticated works
 ### Remaining completion requirements
 
 This is a functional hardening increment, not a claim that every module is production-complete. The outstanding work documented in the automation and business-growth audits remains: billing and verified entitlements, additional official channel adapters, social publishing, workflow branching/actions, advanced CRM and content workflows, expense management, complete analytics, team administration, notification delivery, and production browser acceptance testing. External services must be configured and tested with the account owner before they can be marked live.
+
+## Workspace navigation refresh
+
+- Reorganized the authenticated sidebar into task-oriented groups: Home, Plan & Build, Execute, Customer Experience, Measure & Grow, and Workspace Admin.
+- Added collapsible groups so the operator can focus on the current task while keeping every existing destination available.
+- Kept all existing page identifiers, route switching, workspace selection, mobile drawer behavior, and the AI Image Studio handoff intact.
+- Added active-page indication and accessible expanded/current-page states.
+- Validation after this change: 15 automated tests passed; server/worker syntax checks passed; JSX transpilation reported zero diagnostics. Production Vite build and live browser/device QA remain unverified.
+
+## Visual system refresh — Meridian ERP reference
+- Recalibrated the authenticated workspace styling to the supplied reference: deep navy operational sidebar, compact grouped navigation, white utility header, pale neutral workspace canvas, and restrained blue accents.
+- Tightened sidebar density, typography, KPI cards, panels, tables, form controls and button radii to create a calmer ERP-style interface.
+- Preserved the existing MarketPilot page structure, navigation groups, data flows, and responsive mobile drawer. This is a visual styling pass; it does not represent new external integrations or alter backend capabilities.
+- Validation after styling: `npm test` (15/15 passing), `npm run check` (server and worker syntax checks passing), JSX transpilation (0 diagnostics). A Vite production build and browser-based visual QA were not run in this environment.
+
+## Meridian ERP visual system — whole-product rollout
+- Extended the supplied Meridian ERP visual language beyond the workspace shell to the shared components and every major feature surface: forms, tables, filters, strategy and research panels, integrations, CRM/inbox, AI CMO, workflow builder, AI Operations, notifications, settings, modals, empty states, and responsive layouts.
+- Applied the same restrained navy/blue/white/light-grey system to the public landing page and authentication screens so the product feels coherent from sign-in through daily workspace use.
+- Standardised compact typography, low-radius surfaces, subtle borders, focus states, table hover states, button treatments, and mobile breakpoints.
+- No feature logic, database schema, provider credentials, or integration behavior was intentionally changed in this styling pass.
+- Validation: `npm test` passed (15/15); `npm run check` passed; JSX transpilation reported zero diagnostics. `npm run build` could not run because Vite is not installed in this environment (`vite: not found`); a browser visual QA pass remains outstanding.
