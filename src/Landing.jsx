@@ -37,16 +37,15 @@ export default function Landing({onSignIn,onSignUp}){
       <nav>{brand}<div className="lp-links"><a href="#home">Home</a><a href="#features">Features</a><a href="#about">About</a></div>
         <div className="lp-row"><button className="lp-btn ghost" onClick={onSignIn}>Sign in</button><button className="lp-btn" onClick={onSignUp}>Get started free</button></div></nav>
       <div className="lp-main"><div>
-        <p className="lp-pill">The all-in-one marketing platform</p>
-        <h1>Market<span>Pilot</span><small>Plan. Create. Launch.</small><em>Grow your business.</em></h1>
-        <p>Marketing tools and AI insights to help you reach more customers and increase sales.</p>
-        <div className="lp-row"><button className="lp-btn big" onClick={onSignUp}>Get started free →</button><button className="lp-btn ghost big" onClick={()=>setOpen(true)}>▶ Watch demo</button></div>
+        <h1>Set a sales target. Steer every campaign to it.</h1>
+        <p>Plan campaigns, approve them before they go live, and record sales as they come in. Built for small businesses, with budgets in MWK.</p>
+        <div className="lp-row"><button className="lp-btn big" onClick={onSignUp}>Get started free</button><button className="lp-btn ghost big" onClick={()=>setOpen(true)}>Watch demo</button></div>
       </div><Laptop/></div>
     </header>
     <section className="lp-features" id="features">{features.map(([i,t,d])=><article key={t}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={i}/></svg><h3>{t}</h3><p>{d}</p></article>)}</section>
     <section className="lp-strip">{[['You approve','before a campaign is activated'],['Sales target','campaigns stop when reached'],['Team roles','control who can do what'],['MWK','built in for your budgets']].map(([a,b])=><div key={a}><b>{a}</b>{b}</div>)}</section>
     <section className="lp-about" id="about"><h2>About MarketPilot</h2><p>MarketPilot is a workspace for business owners and small teams to plan marketing, control campaigns and track sales toward a target. Nothing is activated without approval.</p></section>
-    <section className="lp-cta"><div><h2>🚀 Ready to grow your business?</h2><p>MarketPilot keeps your plans, campaigns and customers in one workspace.</p></div><button className="lp-btn light" onClick={onSignUp}>Get started free →</button></section>
+    <section className="lp-cta"><div><h2>Ready to grow your business?</h2><p>MarketPilot keeps your plans, campaigns and customers in one workspace.</p></div><button className="lp-btn light" onClick={onSignUp}>Get started free</button></section>
     <footer>{brand}<div className="lp-row"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:kingsley32moses@gmail.com">Contact</a></div><span>© {new Date().getFullYear()} MarketPilot. All rights reserved.</span></footer>
     {open&&<Demo close={close} signUp={onSignUp}/>}
   </div>;

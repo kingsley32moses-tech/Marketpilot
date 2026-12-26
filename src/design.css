@@ -1,0 +1,67 @@
+/* MarketPilot design layer: loaded last, so delete its import to revert. */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
+:root{--ink:#0a1b3d;--blue:#1f4fe0;--sky:#8fb0ff;--amber:#ffb020;--paper:#f5f6f8;--line:#dfe3ea;--mute:#55627a;font-family:Figtree,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3,.brand b,.lp-brand,.content h1,.content h2{font-family:'Bricolage Grotesque',Figtree,sans-serif;text-wrap:balance}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Workspace shell */
+.sidebar{background:var(--ink)}
+.sidebar .nav-item{font-size:14px;min-height:42px;border-radius:8px}
+.sidebar .nav-item.selected{background:#ffffff17;box-shadow:inset 3px 0 var(--amber);color:#fff}
+.sidebar .nav-group-heading,.sidebar .nav-label{font-size:12px;letter-spacing:0;text-transform:none;color:var(--sky)}
+.topbar{border-top:0;border-bottom:1px solid var(--line);background:#fff}
+.content{background:var(--paper)}
+.content .eyebrow{display:none}
+.content .page-title h1{font-size:clamp(26px,4vw,36px);line-height:1.12;margin:0 0 6px}
+.content .panel,.content .metric,.content .onboarding-panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.content .panel h2,.content .panel h3{font-size:18px}
+.content .metric{border-top:3px solid var(--ink)}
+.content .metric strong{font:800 28px 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.content p,.content .panel-sub{color:var(--mute);font-size:15px;line-height:1.55}
+.content .btn{min-height:44px;border-radius:10px;font-weight:600;font-size:14px}
+.content .btn.small{min-height:36px}
+.content .btn.primary,.auth-shell .btn.primary,.auth-submit{background:var(--blue);border-color:var(--blue);color:#fff}
+.content th{background:var(--paper);text-transform:none;letter-spacing:0;font-size:13px}
+.content td{font-size:14px;font-variant-numeric:tabular-nums}
+.content .table-wrap{overflow-x:auto}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:46px;border:1px solid #c6cdd9;border-radius:10px}
+
+/* Sign in and error screens */
+.auth-shell{background:var(--ink);padding:20px 16px}
+.auth-card{border-radius:18px;border:0;box-shadow:0 24px 60px #0006;max-width:100%;overflow-wrap:anywhere}
+.auth-card h1{font-size:clamp(28px,7vw,36px);line-height:1.15}
+.auth-card .eyebrow{display:none}
+.auth-card button{min-height:46px;border-radius:10px}
+
+/* Landing page */
+.lp{background:#fff;color:var(--ink)}
+.lp .lp-hero{background:var(--ink);padding:0 max(20px,6vw) 56px}
+.lp .lp-hero:after{display:none}
+.lp h1{font-size:clamp(40px,6.5vw,72px);line-height:1.04;letter-spacing:-.03em;margin:28px 0 18px}
+.lp .lp-main p{font-size:18px;line-height:1.6;color:#c5d2ee;max-width:32em}
+.lp-btn{border-radius:10px;min-height:46px;background:var(--blue);border-color:var(--blue)}
+.lp-hero .lp-btn:not(.ghost){background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.lp-btn.light{background:#fff;color:var(--ink);border-color:var(--line)}
+.lp span{color:var(--sky)}
+.lp footer span{color:var(--mute)}
+.lp .lp-features{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 40px;padding:40px max(20px,6vw)}
+.lp .lp-features article{display:grid;grid-template-columns:34px 1fr;column-gap:16px;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0}
+.lp .lp-features svg{grid-row:span 2;stroke:var(--blue)}
+.lp .lp-features h3{margin:0 0 4px;font-size:19px}
+.lp .lp-features p{margin:0;color:var(--mute);line-height:1.5}
+.lp-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;background:var(--paper);padding:32px max(20px,6vw);color:var(--mute)}
+.lp-strip b{display:block;font:800 22px 'Bricolage Grotesque',sans-serif;color:var(--ink)}
+.lp .lp-about{padding:48px 20px}
+.lp .lp-cta{background:var(--blue);border-radius:18px;margin:0 max(16px,4vw) 24px}
+.lp-cta p{color:#e3eaff}
+.lp-modal{color:var(--ink)}
+
+@media(max-width:700px){
+.content{padding:18px 14px!important}
+.content .metric-grid{grid-template-columns:1fr 1fr;gap:10px}
+.content .grid-two{grid-template-columns:minmax(0,1fr)}
+.content .metric strong{font-size:22px}
+.content .page-title{flex-direction:column;align-items:stretch;gap:12px}
+.lp-main .lp-row .lp-btn{flex:1 1 100%}
+}
