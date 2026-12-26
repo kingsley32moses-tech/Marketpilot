@@ -1,0 +1,21 @@
+.lt-wrap{position:relative;width:52%;padding:20px 24px 0;box-sizing:border-box}
+.lt-screen{display:flex;min-height:300px;background:#071a52;border:9px solid #05070d;border-radius:16px 16px 0 0;outline:1px solid #6b7ba8;overflow:hidden;box-shadow:0 30px 60px #000a;transform:perspective(1400px) rotateY(-6deg)}
+.lt-side{display:flex;flex-direction:column;gap:4px;padding:12px 8px;background:#04113b;font-size:13px}
+.lt-side b{margin-bottom:8px}.lt-side button{border:0;background:none;color:#c6d6ff;text-align:left;padding:9px 10px;border-radius:6px;cursor:pointer}
+.lt-side button[aria-pressed=true]{background:#0b5cff;color:#fff}
+.lt-body{flex:1;min-width:0;padding:16px}.lt-body>strong{font-size:18px}
+.lt-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.lt-kpis div{background:linear-gradient(150deg,#1546c8,#0b2a7c);border-radius:8px;padding:10px;font-size:12px}.lt-kpis b{display:block;font-size:24px}
+.lp .lt-chart{width:100%;height:100px;stroke:#2ba6ff}.lp .lt-chart path+path{stroke:#a878ff}
+.lt-card{display:grid;gap:8px;margin-top:14px;padding:14px;border-radius:8px;background:#0d2670}
+.lt-card button{justify-self:start;background:#0b5cff;color:#fff;border:0;border-radius:6px;padding:10px 22px;font-weight:700;cursor:pointer}
+.lt-base{height:14px;margin:0 -22px;background:linear-gradient(#eef2fa,#7c89a8);border-radius:2px 2px 18px 18px}
+.lt-wrap p{text-align:center;font-size:13px;color:#b9cdf5}
+.lp .lt-float{position:absolute;z-index:2;width:30px;height:30px;padding:12px;stroke:#fff;background:linear-gradient(145deg,#1d6bff,#0934a8);border:1px solid #6ea2ff;border-radius:14px;box-shadow:0 10px 25px #0007}
+.f0{left:-6px;top:-4px;transform:rotate(-10deg)}.f1{right:-4px;top:40px;transform:rotate(9deg)}.f2{right:-6px;bottom:65px}
+.lp h1 em{width:max-content;max-width:100%;border-bottom:5px solid #1e9bff;border-radius:0 0 50% 50%;padding-bottom:6px}
+.lp-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 4% 24px;padding:22px;border-radius:14px;background:#e8f0ff;text-align:center}
+.lp-strip b{display:block;font-size:22px;color:#0b3fc0}
+.lp-features article{box-shadow:0 8px 24px #0b3fc014}
+@media(max-width:800px){.lt-wrap{width:100%;padding:28px 6px 0}.lt-screen{transform:none}.lt-base{margin:0 -6px}}
+.lp .lt-float{box-sizing:content-box}

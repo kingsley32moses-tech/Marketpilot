@@ -1,5 +1,6 @@
 import React,{useEffect,useState,useCallback} from 'react';
 import {supabase} from './lib/supabase';
+import './projects.css';
 
 const grid={display:'grid',gap:8,gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',alignItems:'end'};
 const box={background:'#fff',border:'1px solid #dde2ea',borderRadius:6,padding:14,marginBottom:12};
@@ -56,16 +57,19 @@ export default function MarketingProjects({workspaceId,role}){
     if(busy)return;
     if(await run(supabase.from('mp_sales').insert({project_id,amount:new FormData(form).get('amount')})))form.reset();
   }
-  return <div>
+  return <div className="mp">
     <h1>Marketing projects</h1>
+    <p>Set a sales target, add a campaign, approve it, then record sales.</p>
     {error&&<p role="alert" style={{color:'#b42318'}}>{error}</p>}
     {canEdit&&<form style={{...box,...grid}} onSubmit={e=>submit(e,'mp_projects')}>
       <Field name="name" label="Project name"/><Field name="objective" label="Objective"/>
       <Field name="revenue_target" label="Money you want to make (MWK)" type="number" min="1"/>
       <button className="btn primary" disabled={busy}>Create project</button>
     </form>}
-    {!projects?<p>{error?'':'Loading…'}</p>:!projects.length?<p>No marketing projects yet.</p>:projects.map(p=><section key={p.id} style={box}>
-      <h3>{p.name}</h3><p>{p.objective} </p>
+    {!projects?<p>{error?'':'Loading…'}</p>:!projects.length?<p>No projects yet. Fill in the form above to create your first one.</p>:projects.map(p=><section key={p.id} style={box}>
+      <h3>{p.name}</h3>
+      <progress aria-label="Sales target progress" max={Number(p.revenue_target)||1} value={sales.filter(x=>x.project_id===p.id).reduce((t,x)=>t+Number(x.amount),0)}/>
+      {!campaigns.some(c=>c.project_id===p.id)&&<p><b>Next step:</b> open “Add campaign” below.</p>}<p>{p.objective} </p>
       <p><strong>{money(p.currency,sales.filter(x=>x.project_id===p.id).reduce((t,x)=>t+Number(x.amount),0))}</strong> made of {money(p.currency,p.revenue_target)}{p.reached_at&&' · Target reached, campaigns stopped'}</p>
       {canApprove&&<form style={grid} onSubmit={e=>{const a=new FormData(e.currentTarget).get('amount');if(!window.confirm(`Record a sale of ${money(p.currency,a)}? It cannot be undone here.`)){e.preventDefault();return;}submitSale(e,p.id);}}>
         <Field name="amount" label="Sale received" type="number" min="0.01" step="0.01"/><button className="btn" disabled={busy}>Record sale</button></form>}

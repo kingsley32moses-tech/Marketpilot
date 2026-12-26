@@ -1,0 +1,16 @@
+/* Blue identity for the signed-in workspace */
+.sidebar{background:linear-gradient(180deg,#031450,#06236f)}
+.nav-item.selected{background:#0b5cff;color:#fff;border-radius:6px}
+.topbar{border-top:3px solid #0b5cff}
+.content{background:#f4f7fe}
+.content h1,.content h2{font-family:inherit;color:#0b1b45;letter-spacing:-.02em}
+.content .btn.primary{background:#0b5cff;border-color:#0b5cff;border-radius:6px}
+.content .panel,.content .metric,.onboarding-panel{border:1px solid #dbe6ff;border-radius:8px}
+.onboarding-panel{border-left:4px solid #0b5cff}
+.onboarding-form label{margin:0}
+.onboarding-form{gap:12px}
+.content :focus-visible{outline:2px solid #0b5cff;outline-offset:2px}
+.content p,.content .panel-sub,.onboarding-form label{font-size:14px;color:#465673}
+.content small{font-size:12px}
+.sidebar .nav-item{font-size:13px}
+.content details.onboarding-panel{display:block;padding:16px}.onboarding-panel summary{cursor:pointer;font-weight:700}.onboarding-panel[open] summary{margin-bottom:14px}

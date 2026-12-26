@@ -198,7 +198,7 @@ begin
 end $$;
 
 create or replace function public.create_workspace_invitation(p_workspace_id uuid,p_email text,p_role text default 'member')
-returns text language plpgsql security definer set search_path=public,auth as $$
+returns text language plpgsql security definer set search_path=public,auth,extensions as $$
 declare uid uuid := auth.uid(); token text; normalized_email text;
 begin
   if uid is null then raise exception 'Authentication required'; end if;
@@ -214,7 +214,7 @@ begin
 end $$;
 
 create or replace function public.accept_workspace_invitation(p_token text)
-returns uuid language plpgsql security definer set search_path=public,auth as $$
+returns uuid language plpgsql security definer set search_path=public,auth,extensions as $$
 declare uid uuid := auth.uid(); user_email text; inv public.workspace_invitations%rowtype;
 begin
   if uid is null then raise exception 'Authentication required'; end if;
