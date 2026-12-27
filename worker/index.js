@@ -63,7 +63,7 @@ async function generateRecommendation(job) {
       'AI recommendation skipped: OPENAI_API_KEY is not configured.', { summary, source: 'workspace_records' });
     return { status: 'completed_without_ai', summary, note: 'Configure OPENAI_API_KEY to enable AI-generated recommendations.' };
   }
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const response = await fetch(process.env.OPENAI_BASE_URL||'https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
