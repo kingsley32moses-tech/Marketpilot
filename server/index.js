@@ -144,13 +144,13 @@ app.post('/api/ai/cmo', async (req, res) => {
 });
 
 app.get('/api/health', (_req, res) => res.status(200).json({
-  status: 'ok', service: 'marketpilot-web', release: '2.0.0',
+  status: 'ok', service: 'marketpilot-web', release: '2.0.3',
   database: process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY ? 'supabase_configured' : 'not_configured',
 }));
 app.get('/api/readiness', (_req, res) => {
   const supabaseConfigured = Boolean(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY);
   res.status(supabaseConfigured ? 200 : 503).json({
-    product: 'MarketPilot', release: '2.0.0', ready: supabaseConfigured,
+    product: 'MarketPilot', release: '2.0.3', ready: supabaseConfigured,
     authentication: 'supabase_auth', workspacePersistence: 'workspace_id_scoped_jsonb_with_rls', teamWorkspaces: 'migration_required', subscriptions: 'billing_not_configured',
     liveSocialMessaging: false, facebookPageMessenger: process.env.META_APP_ID && process.env.META_APP_SECRET && process.env.META_REDIRECT_URI && process.env.META_WEBHOOK_VERIFY_TOKEN ? 'configured_requires_meta_review_and_live_test' : 'requires_meta_app_credentials', liveSocialResearch: Boolean(process.env.GOOGLE_PLACES_API_KEY), liveAiExecution: false,
     livePaymentVerification: false, businessGrowthSchema: 'database/migrations/004_business_growth_platform.sql', operatorControlSchema: 'database/migrations/006_autonomous_operator_control.sql', operatorAuthority: 'persistent_action_level_rules', operatorActivity: 'audited_background_review', aiCmo: process.env.OPENAI_API_KEY ? 'configured' : 'requires_OPENAI_API_KEY', automationQueue: 'database/migrations/003_autonomous_marketing_engine.sql', automationWorker: 'separate_render_background_worker_required', liveSocialPublishing: false, liveLeadMessaging: false, liveMultiPlatformProspectDiscovery: false, liveSalesInbox: false, livePaymentVerification: false, acquisitionApi: 'enabled_when_migration_007_applied', googlePlaces: process.env.GOOGLE_PLACES_API_KEY ? 'configured_requires_runtime_test' : 'requires_GOOGLE_PLACES_API_KEY', credentialEncryption: process.env.MARKETPILOT_CREDENTIAL_KEY ? 'configured' : 'requires_MARKETPILOT_CREDENTIAL_KEY',

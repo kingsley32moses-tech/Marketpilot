@@ -1,0 +1,12 @@
+# MarketPilot public website crawler policy
+# Allow Meta's crawlers to fetch the public site for link previews and business review.
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Facebot
+Allow: /
+
+# Public landing pages are crawlable. Authenticated workspace data remains protected
+# by application authentication and server-side authorization, not robots.txt.
+User-agent: *
+Allow: /
