@@ -123,3 +123,22 @@ test('prospect consent requires contributor access and evidence for opt-in',()=>
  assert.match(ui,/Record the evidence of the customer’s explicit opt-in/);
  assert.doesNotMatch(ui,/Consent status manually reviewed and recorded by workspace operator/);
 });
+
+test('AI prospect research is workspace-scoped, evidence-limited and never sends messages',()=>{
+ const api=read('server/acquisition.js');
+ const route=api.slice(api.indexOf("router.post('/prospects/:id/research'"),api.indexOf("router.get('/prospects'"));
+ assert.match(route,/eq\('workspace_id',req\.workspaceId\)/);
+ assert.match(route,/OPENAI_API_KEY/);
+ assert.match(route,/Use ONLY the supplied business listing facts/);
+ assert.match(route,/Never invent a price/);
+ assert.match(route,/tailored_intro/);
+ assert.doesNotMatch(route,/messages\/send|graph\.facebook\.com|api\.telegram\.org/);
+});
+
+test('Acquisition UI lets the owner configure an offer and request AI research without auto-contacting',()=>{
+ const ui=read('src/main.jsx');
+ const start=ui.indexOf('function AcquisitionNetwork(');const end=ui.indexOf('function WorkspaceApp(',start);const component=ui.slice(start,end);
+ for(const marker of ['Tell AI what you sell','AI research','tailored_intro','Open WhatsApp','review and send yourself','researchProspect']) assert.ok(component.includes(marker),`missing ${marker}`);
+ assert.match(component,/api\(`\/prospects\/\$\{p\.id\}\/research`/);
+ assert.doesNotMatch(component,/api\('\/messages\/send'/);
+});

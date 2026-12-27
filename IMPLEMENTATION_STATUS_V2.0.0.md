@@ -119,3 +119,12 @@ This is a functional hardening increment, not a claim that every module is produ
 - Standardised compact typography, low-radius surfaces, subtle borders, focus states, table hover states, button treatments, and mobile breakpoints.
 - No feature logic, database schema, provider credentials, or integration behavior was intentionally changed in this styling pass.
 - Validation: `npm test` passed (15/15); `npm run check` passed; JSX transpilation reported zero diagnostics. `npm run build` could not run because Vite is not installed in this environment (`vite: not found`); a browser visual QA pass remains outstanding.
+
+
+## Sales desk usability enhancement — 27 December 2026
+- Added a dedicated Sales desk navigation page using the existing workspace CRM records; no parallel CRM or database migration was introduced.
+- Added optional per-prospect next-action text and date fields to the existing customer record editor. Older records remain compatible because these fields are optional.
+- Sales desk groups active prospects into due/overdue, upcoming and unscheduled actions and shows counts for active prospects and action planning.
+- Added clear permission-aware messaging: the page organizes work and reminders but does not automatically contact prospects.
+- No customer records are migrated, deleted or rewritten. New fields are saved through the existing workspace document persistence.
+- Validation: `npm test` and `npm run check` pass. Full Vite production build and live Supabase/browser testing remain unverified in this environment.

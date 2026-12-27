@@ -459,3 +459,12 @@ permission flows are implemented.
 ## AI Image Studio companion
 
 MarketPilot includes a navigation handoff to the independent AI Image Studio site and an **AI Image Library** workspace page for viewing privately stored images. Set `VITE_AI_IMAGE_STUDIO_URL` to the deployed Studio origin in the MarketPilot Render service. Set `MARKETPILOT_BRIDGE_SECRET` to the same server-only random secret configured in the Studio service. Apply the Studio package's `database/011_marketpilot_image_library.sql` migration in the MarketPilot Supabase project. The image import route verifies the signed Studio request, the user's Supabase session and workspace membership before storing the image in the private bucket. The MarketPilot navigation handoff passes the current access token in a URL fragment (not sent in HTTP requests); Studio removes the fragment immediately and keeps the token in tab session storage.
+
+
+## MarketPilot 2.0.2 — AI-assisted prospect research
+
+The Acquisition Network now lets a workspace member define a product/service offer (description, price, currency and target audience), discover public business listings through the existing Google Places integration, and request an AI sales-fit assessment for each saved prospect. The assessment is stored additively in `mp_prospects.metadata.ai_sales_research`; no existing CRM records or tables are replaced and no database migration is required.
+
+The assessment includes a cautious fit score, listing evidence, evidence gaps, a recommended sales angle, a manually reviewed introduction draft, discovery questions, a next step and price guidance that does not invent a price. The AI endpoint uses the server-side `OPENAI_API_KEY` and existing `OPENAI_MODEL` configuration.
+
+Public phone numbers are displayed as contact details; an international-format number may open a WhatsApp chat for the user to review and send manually. A public listing is not consent. MarketPilot does not automatically send first-contact messages, and existing provider send endpoints continue to require recorded opt-in and verified integrations. AI research is limited to the public listing fields currently returned by Google Places; it does not claim to have crawled or verified a linked website.

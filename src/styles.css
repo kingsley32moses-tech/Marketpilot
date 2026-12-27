@@ -223,3 +223,14 @@ input:focus,select:focus,textarea:focus,.searchbox:focus-within{border-color:#75
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px;margin-bottom:13px}.toolbar .searchbox{flex:1;min-width:180px}
 @media(max-width:900px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.business-grid,.integration-grid,.capability-grid,.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strategy-layout{grid-template-columns:1fr}.strategy-nav{display:flex;gap:5px;overflow:auto}.strategy-nav button{white-space:nowrap}.workflow-builder-grid{grid-template-columns:1fr}.ai-cmo-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.landing-nav{padding-inline:14px}.landing-hero{padding:34px 16px}.landing-section,.landing-faq,.landing-workflow{padding-inline:15px}.landing-strip{overflow:auto;white-space:nowrap}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.business-grid,.integration-grid,.capability-grid,.trust-grid,.pricing-grid{grid-template-columns:1fr}.grid-two,.bottom-grid{grid-template-columns:1fr}.page-title{align-items:flex-start;flex-direction:column}.page-title>.btn{align-self:flex-start}.topbar{padding:0 13px}.breadcrumbs{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-actions{gap:8px}.content{padding-inline:12px}.panel{padding:12px}.modal{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}.auth-card{width:calc(100vw - 28px);padding:22px 18px}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-generic-cards{grid-template-columns:1fr 1fr}}
+
+/* AI-assisted prospect research */
+.prospect-research-card{min-width:0;flex:1}
+.ai-research-result{margin-top:12px;padding:14px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface-soft,#f8fafc);max-width:760px}
+.ai-research-result p{margin:9px 0;line-height:1.5}
+.ai-research-result ul{margin:6px 0 12px;padding-left:20px}
+.ai-research-result li{margin:4px 0;line-height:1.45}
+.ai-research-result small{display:block;margin-top:10px;color:var(--muted,#64748b)}
+.prospect-research-card>small{display:block;margin:5px 0;color:var(--muted,#64748b)}
+.prospect-research-card>a{display:inline-block;margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:700px){.competitor-row{align-items:flex-start;flex-direction:column}.competitor-row .row-actions{width:100%;flex-wrap:wrap}.ai-research-result{padding:10px}}
