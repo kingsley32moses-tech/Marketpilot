@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const client=fs.readFileSync(path.join(root,"client/src/main.jsx"),"utf8");
+const server=fs.readFileSync(path.join(root,"server/src/index.js"),"utf8");
+test("school sign-in exposes a separate platform-owner sign-in link",()=>{assert.match(client,/href="\/platform-admin"[^>]*>Platform owner sign in/);});
+test("server explicitly serves the platform-owner SPA route",()=>{assert.match(server,/app\.get\(\["\/platform-admin", "\/platform-admin\/"\]/);assert.match(server,/res\.sendFile\(path\.join\(clientDist,"index\.html"\)/);});
+test("owner bootstrap rejects malformed bcrypt hashes before database insertion",()=>{assert.match(server,/PLATFORM_ADMIN_PASSWORD_HASH/);assert.match(server,/not a valid bcrypt hash/);});

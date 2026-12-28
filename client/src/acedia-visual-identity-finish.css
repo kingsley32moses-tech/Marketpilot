@@ -1,0 +1,245 @@
+/* ACEDIA VISUAL IDENTITY FINISH
+   Decorative-only layer: retains the established navy / blue palette and existing layouts. */
+:root {
+  --ac-ornament-blue: #8fb7e5;
+  --ac-ornament-line: rgba(49, 105, 169, .13);
+  --ac-ornament-shadow: 0 10px 28px rgba(27, 63, 105, .055);
+}
+
+/* A quiet, layered canvas gives long dashboard pages more depth without visual noise. */
+.app-shell .content {
+  background-image:
+    radial-gradient(ellipse at 96% 2%, rgba(207, 226, 248, .24), transparent 27rem),
+    radial-gradient(ellipse at 2% 42%, rgba(222, 234, 248, .20), transparent 24rem);
+  background-repeat: no-repeat;
+}
+
+/* Page titles receive a small brand signature, not another large banner. */
+.app-shell .content > .page-heading {
+  position: relative;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5ebf3;
+}
+.app-shell .content > .page-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 54px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2868c7, #9fc3eb);
+}
+.app-shell .content > .page-heading .page-title svg {
+  filter: drop-shadow(0 2px 3px rgba(40, 104, 199, .12));
+}
+
+/* Bring back the existing book motif and give it a more considered treatment. */
+.app-shell .dashboard-welcome {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 48%, rgba(107, 163, 220, .20), transparent 14rem),
+    linear-gradient(118deg, #173b63 0%, #205b96 100%) !important;
+  box-shadow: 0 14px 34px rgba(19, 55, 94, .14) !important;
+}
+.app-shell .dashboard-welcome::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 310px;
+  height: 310px;
+  right: 7%;
+  top: -205px;
+  border: 1px solid rgba(226, 240, 255, .15);
+  border-radius: 50%;
+  box-shadow: 0 0 0 30px rgba(226, 240, 255, .025), 0 0 0 66px rgba(226, 240, 255, .018);
+  pointer-events: none;
+}
+.app-shell .dashboard-welcome .banner-art {
+  display: grid !important;
+  width: clamp(150px, 22vw, 240px);
+  height: 170px;
+  margin-right: clamp(4px, 3vw, 40px);
+  flex: 0 0 auto;
+}
+.app-shell .dashboard-welcome .orbit {
+  border-color: rgba(210, 231, 255, .30);
+  border-style: solid;
+}
+.app-shell .dashboard-welcome .orbit-two {
+  border-color: rgba(210, 231, 255, .17);
+}
+.app-shell .dashboard-welcome .book-illustration {
+  width: 94px;
+  height: 94px;
+  border: 1px solid rgba(255, 255, 255, .58);
+  border-radius: 23px;
+  background: linear-gradient(145deg, #e2efff 0%, #a8c8ed 100%);
+  color: #1d4e82;
+  box-shadow: 0 18px 42px rgba(4, 23, 45, .28), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.app-shell .dashboard-welcome .float-dot {
+  background: #d6eaff;
+  box-shadow: 0 0 18px rgba(191, 222, 255, .48);
+}
+
+/* Refined surfaces: clearer edge, soft highlight and restrained hover depth. */
+.app-shell .panel,
+.app-shell .stat-card,
+.app-shell .role-workspace-card,
+.app-shell .dashboard-module,
+.app-shell .material-card,
+.app-shell .group-card,
+.app-shell .et-meeting-card,
+.app-shell .ac-course-card,
+.app-shell .sr-resource-card {
+  box-shadow: 0 2px 7px rgba(25, 55, 88, .025), 0 9px 22px rgba(25, 55, 88, .035) !important;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.app-shell .panel,
+.app-shell .stat-card,
+.app-shell .role-workspace-card,
+.app-shell .dashboard-module {
+  background-image: linear-gradient(180deg, rgba(242, 247, 253, .42), rgba(255,255,255,0) 54px);
+}
+.app-shell .panel:hover,
+.app-shell .role-workspace-card:hover,
+.app-shell .dashboard-module:hover,
+.app-shell .ac-course-card:hover,
+.app-shell .sr-resource-card:hover {
+  border-color: #c7d9ed !important;
+  box-shadow: 0 9px 24px rgba(27, 66, 111, .075) !important;
+}
+.app-shell .stat-card {
+  position: relative;
+  overflow: hidden;
+  border-top-color: #d7e4f2 !important;
+}
+.app-shell .stat-card::after {
+  content: "";
+  position: absolute;
+  right: -23px;
+  top: -33px;
+  width: 86px;
+  height: 86px;
+  border: 1px solid rgba(57, 127, 192, .10);
+  border-radius: 50%;
+  box-shadow: 0 0 0 13px rgba(57, 127, 192, .025);
+  pointer-events: none;
+}
+.app-shell .stat-card .stat-top svg,
+.app-shell .assignment-symbol,
+.app-shell .file-icon,
+.app-shell .sr-history-symbol,
+.app-shell .ac-course-card-icon {
+  filter: drop-shadow(0 2px 3px rgba(34, 93, 157, .10));
+}
+
+/* Feature landing areas get a soft academic-paper treatment. */
+.app-shell .ac-courses-hero,
+.app-shell .sr-hero,
+.app-shell .et-live-hero,
+.app-shell .directory-hero,
+.app-shell .study-groups-hero,
+.app-shell .academic-workspace .aw-heading {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(circle at 94% 10%, rgba(190, 216, 245, .35), transparent 13rem),
+    linear-gradient(115deg, #f0f6fd 0%, #ffffff 68%, #f7faff 100%);
+  border-color: #dce8f5;
+  box-shadow: 0 5px 18px rgba(29, 69, 111, .035);
+}
+.app-shell .ac-courses-hero::after,
+.app-shell .sr-hero::after,
+.app-shell .et-live-hero::after,
+.app-shell .directory-hero::after,
+.app-shell .study-groups-hero::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  right: -100px;
+  bottom: -122px;
+  border: 1px solid rgba(56, 117, 184, .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(56, 117, 184, .025), 0 0 0 48px rgba(56, 117, 184, .018);
+  pointer-events: none;
+}
+.app-shell .ac-courses-hero > *,
+.app-shell .sr-hero > *,
+.app-shell .et-live-hero > *,
+.app-shell .directory-hero > *,
+.app-shell .study-groups-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Empty states should feel intentional and encouraging, not like missing content. */
+.app-shell .empty-icon,
+.app-shell .lp-empty > :first-child,
+.app-shell .ac-course-empty > :first-child,
+.app-shell .sr-empty > span,
+.app-shell .contact-empty > :first-child,
+.app-shell .notification-empty > :first-child {
+  box-shadow: 0 0 0 7px rgba(225, 237, 251, .55), 0 5px 14px rgba(38, 94, 154, .08);
+}
+.app-shell .empty,
+.app-shell .lp-empty,
+.app-shell .ac-course-empty,
+.app-shell .sr-empty,
+.app-shell .contact-empty,
+.app-shell .notification-empty {
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(231, 240, 251, .48), transparent 62%);
+}
+.app-shell .sr-empty,
+.app-shell .lp-empty,
+.app-shell .ac-course-empty {
+  border-color: #d7e4f1;
+}
+
+/* Fine details: dividers, selected states and focus rings stay in the same palette. */
+.app-shell .panel-head {
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(222, 231, 241, .72);
+}
+.app-shell .nav-link.active {
+  background: linear-gradient(90deg, #eaf3ff 0%, #f2f7fd 100%);
+  box-shadow: inset 3px 0 #3478cf, 0 2px 7px rgba(40, 104, 199, .045);
+}
+.app-shell :is(button, a, input, textarea, select):focus-visible {
+  outline: 3px solid rgba(54, 120, 195, .28);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .app-shell .content { background-image: radial-gradient(ellipse at 100% 0%, rgba(207, 226, 248, .20), transparent 18rem); }
+  .app-shell .dashboard-welcome .banner-art { width: 92px; height: 92px; margin: 0 0 0 5px; transform: scale(.78); transform-origin: center; }
+  .app-shell .dashboard-welcome .orbit { width: 92px; height: 92px; }
+  .app-shell .dashboard-welcome .orbit-two { width: 118px; height: 118px; }
+  .app-shell .dashboard-welcome .book-illustration { width: 62px; height: 62px; border-radius: 17px; }
+  .app-shell .dashboard-welcome .book-illustration svg { width: 36px; height: 36px; }
+  .app-shell .stat-card::after { width: 58px; height: 58px; right: -20px; top: -24px; }
+  .app-shell .panel-head { padding-bottom: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .panel,
+  .app-shell .stat-card,
+  .app-shell .role-workspace-card,
+  .app-shell .dashboard-module,
+  .app-shell .material-card,
+  .app-shell .group-card,
+  .app-shell .et-meeting-card,
+  .app-shell .ac-course-card,
+  .app-shell .sr-resource-card { transition: none !important; }
+}
+
+/* School impact and action centre: turns existing academic records into reviewable decisions. */
+.school-impact-page{display:grid;gap:18px;min-width:0}.impact-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid #dce6f1;border-radius:16px;background:linear-gradient(115deg,#f7faff 0%,#fff 70%);}.impact-intro h2{max-width:720px;margin:7px 0 6px;color:#173451;font-size:clamp(20px,2.5vw,27px);letter-spacing:-.035em;line-height:1.2}.impact-intro p{max-width:760px;margin:0;color:#60758b;font-size:13px;line-height:1.65}.impact-period{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 11px;border:1px solid #dce6f1;border-radius:999px;background:#fff;color:#46627f;font-size:11px;font-weight:700}.impact-section-heading{display:flex;align-items:end;justify-content:space-between}.impact-section-heading h3{margin:0;color:#1e3853;font-size:17px}.impact-section-heading p{margin:4px 0 0;color:#718397;font-size:12px}.impact-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.impact-metric{display:grid;align-content:start;gap:7px;min-width:0;padding:17px;border:1px solid #e0e8f1;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(25,55,86,.035)}.impact-metric-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#edf4fb;color:#28618f}.impact-metric>span{color:#60758b;font-size:12px;font-weight:650}.impact-metric>strong{color:#173b5d;font-size:27px;letter-spacing:-.04em;line-height:1.1}.impact-metric>small{color:#78899a;font-size:10px;line-height:1.5}.impact-two-column{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr);gap:14px;align-items:start}.impact-follow-up,.impact-action-card{min-width:0}.impact-count{padding:6px 9px;border-radius:999px;background:#edf4fb;color:#315d84;font-size:11px;font-weight:750;white-space:nowrap}.impact-follow-list{display:grid}.impact-follow-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #edf1f5}.impact-follow-avatar{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:50%;background:#eaf1f8;color:#345b7e;font-size:13px;font-weight:800}.impact-follow-copy{display:grid;gap:2px;flex:1;min-width:0}.impact-follow-copy b{overflow:hidden;color:#263e56;font-size:12px;text-overflow:ellipsis;white-space:nowrap}.impact-follow-copy span{color:#718397;font-size:11px}.impact-follow-copy small{color:#9a6a35;font-size:10px;line-height:1.4}.impact-follow-row .small-button{display:inline-flex;align-items:center;gap:4px;flex:none}.impact-empty{display:grid;justify-items:center;gap:7px;padding:30px 12px;color:#66819a;text-align:center}.impact-empty svg{color:#2c8b65}.impact-empty b{color:#2e4b65;font-size:13px}.impact-empty span{font-size:11px}.impact-action-card>svg{color:#31648f}.impact-action-card ul{display:grid;gap:10px;margin:0;padding-left:18px;color:#61758a;font-size:11px;line-height:1.6}.impact-action-card li::marker{color:#4c80ad}.impact-action-card li b{color:#304d68}.impact-caution{margin:14px 0 0;padding:10px 11px;border-left:3px solid #d2a15e;background:#fff9ef;color:#80613c;font-size:10px;line-height:1.55}.school-impact-page .report-panel{margin-top:0}@media(max-width:900px){.impact-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.impact-two-column{grid-template-columns:1fr}}@media(max-width:560px){.impact-intro{display:grid;padding:17px}.impact-period{justify-self:start}.impact-metric-grid{gap:8px}.impact-metric{padding:13px}.impact-metric>strong{font-size:24px}.impact-follow-row{align-items:flex-start;flex-wrap:wrap}.impact-follow-copy{min-width:calc(100% - 52px)}.impact-follow-row .small-button{margin-left:46px}.impact-section-heading{align-items:flex-start}}
+
+/* Parent-facing weekly update: a readable summary of recorded activity, not a mastery claim. */
+.parent-weekly-report{display:grid;gap:13px;margin:18px 0 22px;padding:18px;border:1px solid #dce7f1;border-radius:15px;background:linear-gradient(120deg,#f7faff,#fff 72%)}.parent-weekly-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.parent-weekly-heading h3{margin:5px 0 4px;color:#1c3b59;font-size:17px}.parent-weekly-heading p{margin:0;color:#6d8094;font-size:11px;line-height:1.5}.parent-weekly-period{flex:none;padding:6px 9px;border:1px solid #dce7f1;border-radius:999px;background:#fff;color:#496987;font-size:10px;font-weight:700}.parent-weekly-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.parent-weekly-grid article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #e2eaf2;border-radius:11px;background:#fff}.parent-weekly-grid article span{color:#647a90;font-size:10px;font-weight:650}.parent-weekly-grid article strong{color:#1c456a;font-size:22px;letter-spacing:-.035em}.parent-weekly-grid article small{color:#8292a2;font-size:9px;line-height:1.4}.parent-weekly-footer{display:grid;gap:4px;padding-top:11px;border-top:1px solid #e5edf4}.parent-weekly-footer b{color:#415d77;font-size:10px}.parent-weekly-footer span{color:#6e8194;font-size:11px;line-height:1.5}.parent-weekly-note{margin:0;padding:9px 11px;border-left:3px solid #b7cbe0;background:#f2f7fc;color:#64788c;font-size:10px;line-height:1.55}@media(max-width:640px){.parent-weekly-report{padding:14px}.parent-weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.parent-weekly-heading{display:grid}.parent-weekly-period{justify-self:start}}
+
+.overview-impact-strip{display:grid;gap:13px;margin:0 0 20px;padding:17px 19px;border:1px solid #dce6f0;border-radius:14px;background:linear-gradient(110deg,#f7faff,#fff 75%)}.overview-impact-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.overview-impact-heading h3{margin:4px 0;color:#1d3d5b;font-size:16px}.overview-impact-heading p{margin:0;color:#72869a;font-size:11px}.overview-impact-heading .small-button{display:inline-flex;align-items:center;gap:5px;flex:none}.overview-impact-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.overview-impact-values>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #e4ebf2;border-radius:10px;background:rgba(255,255,255,.86)}.overview-impact-values span{color:#718397;font-size:10px}.overview-impact-values b{color:#23496c;font-size:20px;letter-spacing:-.03em}@media(max-width:620px){.overview-impact-heading{align-items:flex-start;flex-direction:column}.overview-impact-values{grid-template-columns:repeat(2,minmax(0,1fr))}}

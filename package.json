@@ -1,32 +1,26 @@
 {
-  "name": "marketpilot-business-os",
-  "version": "2.0.3",
+  "name": "acedia",
+  "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "start": "node server/index.js",
-    "server": "node server/index.js",
-    "worker": "node worker/index.js",
-    "check:worker": "node --check worker/index.js",
-    "check:server": "node --check server/index.js && node --check server/acquisition.js && node --check server/facebook.js && node --check server/native-messaging.js",
-    "check": "npm run check:server && npm run check:worker",
-    "test": "node --test"
-  },
-  "dependencies": {
-    "express": "^4.21.2",
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "@supabase/supabase-js": "^2.49.1"
+    "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "preflight": "node scripts/preflight.mjs",
+    "audit": "node scripts/source-audit.mjs && node scripts/role-workflow-audit.mjs",
+    "test:regressions": "node --test scripts/regression-bugs.test.mjs scripts/academic-mastery.test.mjs scripts/study-integrity.test.mjs scripts/groups-community.test.mjs scripts/study-pause.test.mjs scripts/study-question-quality.test.mjs scripts/study-notebook.test.mjs scripts/preflight.test.mjs scripts/product-experience.test.mjs scripts/connected-learning.test.mjs scripts/study-tutor.test.mjs scripts/onboarding-guide.test.mjs scripts/school-impact.test.mjs scripts/affiliate-program.test.mjs scripts/platform-finance.test.mjs scripts/school-popularity.test.mjs scripts/payment-launch-readiness.test.mjs scripts/school-commerce.test.mjs scripts/acedia-payment-wizard.test.mjs scripts/platform-owner-entry.test.mjs scripts/platform-owner-directory.test.mjs",
+    "test:platform-owner": "node --test scripts/platform-owner-entry.test.mjs",
+    "test:platform-owner-directory": "node --test scripts/platform-owner-directory.test.mjs",
+    "test:platform-owner-sidebar": "node --test scripts/platform-owner-sidebar.test.mjs"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^6.0.5"
+    "concurrently": "^9.1.2"
   },
-  "description": "MarketPilot business operations workspace with Supabase authentication and multi-user team workspaces with Supabase RLS."
+  "engines": {
+    "node": ">=20"
+  }
 }

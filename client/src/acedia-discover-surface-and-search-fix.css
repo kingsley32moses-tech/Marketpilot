@@ -1,0 +1,208 @@
+/* Discover page and workspace search corrections (Dec 2026).
+   Keep the application canvas quiet so white content surfaces feel integrated. */
+:root{--ac-canvas:#f6f7f9;--et-canvas:#f6f7f9;--et-page:#f6f7f9}
+html,body,.app-shell,.main{background:#f6f7f9!important}
+.content{background:transparent!important}
+/* The Discover hero/search panel is the single white working surface. */
+.content:has(.discover-v2){background:#f6f7f9!important}
+.content:has(.discover-v2)>.page-heading{padding:0 2px;margin-bottom:18px}
+.content:has(.discover-v2)>.notice,.content:has(.discover-v2)>.alert{background:#fff;border:1px solid #e6ebf1;color:#425b73;border-radius:11px}
+.discover-v2{background:#fff!important;border:1px solid #e6ebf1!important;border-radius:16px!important;box-shadow:0 5px 20px rgba(28,48,72,.035)!important}
+.discover-v2 .discover-v2-heading{background:transparent!important}
+.discover-v2 .discover-v2-mark{background:#f2f6fb!important;border-color:#e4eaf1!important;color:#3976b6!important}
+.discover-v2 .discover-search-primary{background:#f7f9fb!important;border-color:#e6ebf1!important;box-shadow:none!important}
+.discover-v2 .discover-search-primary>label{background:#fff!important;border-color:#e2e8ef!important}
+.discover-v2 .discover-suggestions button{background:#fff!important;border-color:#e3e8ef!important;color:#53677d!important}
+/* Header search remains an actual desktop input. On compact layouts, use a
+   visible, labelled button that opens Discover instead of a dead search pill. */
+.workspace-search-trigger{display:none;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e2e8ef;border-radius:9px;background:#fff;color:#52708f}
+.workspace-search-trigger:hover,.workspace-search-trigger:focus-visible{background:#edf4fc;border-color:#cbdced;color:#176fd0}
+@media(max-width:900px){
+ .topbar .searchbox{display:flex!important;min-width:38px;width:40px;height:40px;justify-content:center;padding:2px;background:#fff;border:1px solid #e5ebf2;border-radius:11px;box-shadow:none}
+ .topbar .searchbox>svg{display:none}
+ .topbar .searchbox input{display:none!important}
+ .topbar .workspace-search-trigger{display:grid}
+}
+@media(max-width:600px){
+ .topbar .searchbox{width:38px;height:38px;flex:0 0 38px}
+ .content:has(.discover-v2){padding-top:17px}
+ .discover-v2{padding:14px!important;border-radius:13px!important}
+ .discover-v2 .discover-v2-heading{margin-bottom:13px}
+}
+/* Remove the decorative blue rail that legacy overview cards add on mobile. */
+.dashboard-overview-label+.stats-grid .stat-card{position:relative;border-inline-start:1px solid #e5ebf2!important}
+.dashboard-overview-label+.stats-grid .stat-card::before{content:none!important;display:none!important}
+/* Keep the learning welcome panel within Acedia's blue palette; no teal stop. */
+.welcome-banner{background:linear-gradient(118deg,#173b63 0%,#205b96 100%)!important;border-color:#d7e3f0!important}
+
+/* Acedia-native people and connection experience */
+.acedia-connection-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;padding:7px;background:#111a27;border:1px solid #26364a;border-radius:12px}
+.acedia-connection-nav button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:9px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#9cacc0;font-size:12px;font-weight:650}
+.acedia-connection-nav button.active{background:#20334b;border-color:#38516f;color:#d8e7f8}
+.acedia-request-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#9dbbe2;color:#14243a;font-size:10px;font-weight:800}
+.acedia-person-card{display:flex;align-items:center;gap:13px;min-width:0}
+.acedia-person-copy{flex:1;min-width:0}
+.acedia-person-copy h4{margin:0 0 4px}
+.acedia-person-copy p{margin:0 0 5px}
+.acedia-view-profile{padding:0;font-size:11px}
+.acedia-person-actions{display:flex;align-items:center;justify-content:flex-end;flex-shrink:0}
+.acedia-connected-label,.acedia-pending-label{display:inline-flex;align-items:center;gap:6px;color:#a9c5e8;font-size:11px;font-weight:700}
+.acedia-pending-label{color:#b6ad91}
+.acedia-connections-panel{padding:20px;background:#111821;border:1px solid #283444;border-radius:14px}
+.acedia-connection-row{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid #26313e}
+.acedia-connection-row:last-of-type{border-bottom:0}
+.acedia-connection-row>div:nth-child(2){flex:1;min-width:0;display:grid;gap:4px}
+.acedia-connection-row small{color:#8e9caf;font-size:11px}
+.acedia-connection-actions{display:flex;align-items:center;gap:8px}
+.acedia-profile-modal{max-width:470px}
+.acedia-profile-summary{display:flex;align-items:center;gap:14px;margin:12px 0 18px}
+.acedia-profile-summary .discover-person-avatar{width:58px;height:58px;flex:0 0 58px;font-size:20px}
+.acedia-profile-summary h3{margin:0 0 5px}
+.acedia-profile-summary p{margin:0;color:#91a0b2;font-size:12px}
+.acedia-profile-privacy{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid #2b4057;border-radius:9px;background:#172437;color:#b7c9de;font-size:12px;line-height:1.55}
+.acedia-profile-privacy svg{flex:0 0 auto;color:#a8c2e4}
+@media(max-width:600px){.acedia-connection-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.acedia-connection-nav button{justify-content:center}.acedia-connections-panel{padding:14px}.acedia-connection-row{align-items:flex-start;flex-wrap:wrap}.acedia-connection-actions{width:100%;padding-left:55px}.acedia-person-card{flex-wrap:wrap}.acedia-person-actions{width:100%;padding-left:56px;justify-content:flex-start}}
+
+/* School-managed student roster and secure account claiming */
+.school-roster-enrolment{margin:0 0 22px;padding:18px;background:#111a27;border:1px solid #2b3d53;border-radius:13px}
+.school-roster-enrolment .panel-head{align-items:flex-start}
+.school-roster-enrolment .panel-head h3{margin:5px 0 6px}
+.school-roster-enrolment .panel-head p{max-width:680px;line-height:1.55}
+.school-roster-enrolment .operations-form{margin-top:14px}
+.roster-activation-code{display:grid;gap:9px;margin:16px 0;padding:15px;border:1px solid #476487;border-radius:10px;background:#1a2a3e}
+.roster-activation-code strong{font-size:24px;letter-spacing:3px;color:#d8e8fc}
+.roster-activation-code p{margin:0;color:#aebed0;font-size:12px;line-height:1.55}
+.roster-activation-code button{justify-self:start}
+.school-account-admission{margin-top:22px;padding:17px;border:1px solid #293747;border-radius:12px;background:#101720}
+.school-account-admission h3{margin:0 0 5px}
+.school-account-admission>p{margin:0 0 12px}
+.student-roster-claim{margin:17px 0;padding:15px;border:1px solid #31445b;border-radius:11px;background:#142033}
+.student-roster-claim p{margin:5px 0 12px;color:#9eafc3;font-size:12px;line-height:1.55}
+.student-roster-claim form{display:flex;gap:9px;flex-wrap:wrap}
+.student-roster-claim input{flex:1;min-width:180px;border:1px solid #35475c;border-radius:8px;background:#0e1724;color:#dce9f7;padding:10px 12px;letter-spacing:1.5px;text-transform:uppercase}
+@media(max-width:600px){.school-roster-enrolment,.school-account-admission{padding:13px}.student-roster-claim form{display:grid}.student-roster-claim button{width:100%}}
+
+/* Connections: keep the tab navigation dark, but make the content card readable. */
+.acedia-connections-panel{background:#fff!important;border:1px solid #dce5ef!important;color:#172b43!important;box-shadow:0 8px 24px rgba(17,39,65,.06)}
+.acedia-connections-panel .panel-head h3{color:#172b43!important}
+.acedia-connections-panel .panel-head p{color:#66788d!important}
+.acedia-connections-panel .eyebrow{color:#2869a8!important}
+.acedia-connections-panel .acedia-connection-row{border-bottom-color:#e5ebf2!important}
+.acedia-connections-panel .acedia-connection-row b{color:#20364f!important}
+.acedia-connections-panel .acedia-connection-row small{color:#687b90!important}
+.acedia-connections-panel .discover-empty{background:#f8fafc!important;border:1px dashed #d5dfeb!important;color:#20364f!important}
+.acedia-connections-panel .discover-empty b{color:#20364f!important}
+.acedia-connections-panel .discover-empty p{color:#687b90!important}
+.acedia-connections-panel .discover-empty svg{color:#6683a5!important}
+
+/* Acedia social experience: make Discover feel like a living community,
+   while keeping the existing navy/blue identity and all existing workflows. */
+.discover-v2 .discover-v2-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px!important;margin:0 0 14px!important;border:1px solid #e1e8f0;border-radius:13px;background:linear-gradient(135deg,#fbfdff,#f3f7fc)!important}
+.discover-v2 .discover-v2-heading h2{font-size:clamp(22px,3vw,30px)!important;line-height:1.13!important;letter-spacing:-.035em;margin:8px 0!important}
+.discover-v2 .discover-v2-heading p{max-width:650px;margin:0!important;font-size:14px!important;line-height:1.55!important;color:#64758a!important}
+.discover-v2 .discover-v2-mark{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:13px!important}
+.discover-community-start{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:9px 13px;margin:0 0 13px;border:1px solid #e1e8f0;border-radius:12px;background:#fff;color:#718096;text-align:left;box-shadow:0 2px 8px rgba(20,42,67,.035)}
+.discover-community-start:hover{border-color:#b9cce1;background:#fbfdff}
+.discover-community-start-avatar{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#eaf2fc;color:#225f9e;font-weight:800}
+.discover-community-start>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.discover-community-start b{flex:0 0 auto;padding:8px 12px;border-radius:8px;background:#edf4fc;color:#2468a8;font-size:12px}
+.discover-v2 .acedia-connection-nav{margin-bottom:14px;padding:5px;gap:5px;background:#142235;border-radius:11px}
+.discover-v2 .acedia-connection-nav button{min-height:38px;padding:8px 11px;font-size:12px}
+.discover-v2 .discover-search-form.discover-search-primary{display:flex;align-items:stretch;gap:9px;padding:9px!important;margin:0 0 9px!important;border-radius:11px!important}
+.discover-v2 .discover-search-primary>label{min-width:0;flex:1;display:flex;align-items:center;gap:9px;padding:0 11px;border:1px solid #e2e8ef;border-radius:9px;background:#fff}
+.discover-v2 .discover-search-primary>label input{min-width:0;width:100%;font-size:14px}
+.discover-v2 .discover-search-primary>button.primary{flex:0 0 auto;min-width:100px;min-height:44px}
+.discover-v2 .discover-suggestions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0 14px}
+.discover-v2 .discover-suggestions button{padding:7px 11px;font-size:11px}
+.discover-v2 .discover-filter-panel{padding:13px 14px;margin:0 0 18px;border:1px solid #e5ebf2;border-radius:11px;background:#fbfcfe}
+.discover-v2 .discover-results-head{margin-top:17px}
+.discover-v2 .discover-all-sections>section{margin-bottom:22px}
+.discover-v2 .discover-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.discover-v2 .discover-subhead h4{margin:0;color:#1c3550;font-size:16px}
+.discover-v2 .discover-social-post{border:1px solid #e2e9f1;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(21,45,72,.035)}
+.discover-v2 .discover-social-actions{border-top:1px solid #edf1f5}
+@media(max-width:600px){
+ .content:has(.discover-v2){padding:10px 10px 24px!important}
+ .content:has(.discover-v2)>.page-heading{margin-bottom:9px!important}
+ .discover-v2{padding:10px!important;border-radius:12px!important}
+ .discover-v2 .discover-v2-heading{padding:13px 14px!important;margin-bottom:10px!important;gap:9px}
+ .discover-v2 .discover-v2-heading h2{font-size:21px!important;line-height:1.12!important;margin:6px 0!important}
+ .discover-v2 .discover-v2-heading p{font-size:12px!important;line-height:1.45!important}
+ .discover-v2 .discover-v2-mark{width:36px;height:36px;flex-basis:36px;border-radius:10px!important}
+ .discover-v2 .discover-v2-mark svg{width:19px;height:19px}
+ .discover-v2 .acedia-connection-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:10px}
+ .discover-v2 .acedia-connection-nav button{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:55px;padding:6px 3px;font-size:10px;line-height:1.1;white-space:normal;text-align:center}
+ .discover-v2 .acedia-connection-nav button svg{width:16px;height:16px}
+ .discover-community-start{min-height:49px;padding:7px 9px;margin-bottom:9px;gap:8px}
+ .discover-community-start-avatar{width:31px;height:31px;flex-basis:31px}
+ .discover-community-start>span:nth-child(2){font-size:11px}
+ .discover-community-start b{padding:7px 8px;font-size:10px}
+ .discover-v2 .discover-search-form.discover-search-primary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:7px!important;margin-bottom:7px!important}
+ .discover-v2 .discover-search-primary>label{min-height:43px;padding:0 8px;gap:6px}
+ .discover-v2 .discover-search-primary>label svg{width:16px;height:16px;flex:0 0 auto}
+ .discover-v2 .discover-search-primary>label input{font-size:12px;min-width:0}
+ .discover-v2 .discover-search-primary>button.primary{min-width:76px;min-height:43px;padding:8px 10px;font-size:12px}
+ .discover-v2 .discover-suggestions{gap:5px;margin:7px 0 10px}
+ .discover-v2 .discover-suggestions>span{font-size:10px}
+ .discover-v2 .discover-suggestions button{padding:6px 9px;font-size:10px}
+ .discover-v2 .discover-filter-panel{padding:10px;margin-bottom:13px}
+ .discover-v2 .discover-filter-heading b{font-size:12px}
+ .discover-v2 .discover-filter-heading small,.discover-v2 .discover-filter-heading>span{font-size:10px}
+ .discover-v2 .discover-filter-chips{gap:6px}
+ .discover-v2 .discover-filter-chips button{padding:7px 9px;font-size:10px}
+ .discover-v2 .discover-results-head{margin-top:12px}
+}
+
+
+/* Accessible contrast repair for school administration and student settings cards.
+   These cards intentionally use navy surfaces; all content must remain readable
+   even when global theme rules change heading and muted-text colours. */
+.school-roster-enrolment,
+.school-account-admission,
+.student-roster-claim{
+  background:#142235!important;
+  border:1px solid #344b67!important;
+  color:#e8f0fa!important;
+  color-scheme:dark;
+}
+.school-roster-enrolment h1,.school-roster-enrolment h2,.school-roster-enrolment h3,
+.school-account-admission h1,.school-account-admission h2,.school-account-admission h3,
+.student-roster-claim b{color:#f4f8ff!important}
+.school-roster-enrolment p,.school-account-admission p,.student-roster-claim p,
+.school-roster-enrolment small,.school-account-admission small,.student-roster-claim small,
+.school-roster-enrolment .muted,.school-account-admission .muted{color:#c0cede!important}
+.school-roster-enrolment .eyebrow,.school-account-admission .eyebrow{color:#8fc1ff!important}
+.school-roster-enrolment .field label,.school-account-admission .field label{color:#e3edf8!important}
+.school-roster-enrolment input,.school-roster-enrolment select,.school-roster-enrolment textarea,
+.school-account-admission input,.school-account-admission select,.school-account-admission textarea,
+.student-roster-claim input{background:#0c1726!important;color:#f3f7fc!important;border:1px solid #506985!important}
+.school-roster-enrolment input::placeholder,.school-account-admission input::placeholder,.student-roster-claim input::placeholder{color:#9aacc1!important}
+.school-roster-enrolment .primary:disabled,.school-account-admission .primary:disabled,.student-roster-claim .primary:disabled{background:#365f8c!important;color:#e3edf8!important;opacity:1!important}
+.school-roster-enrolment .roster-activation-code{background:#1b3049!important;color:#f3f7fc!important}
+.school-roster-enrolment .roster-activation-code p{color:#d0dceb!important}
+.school-roster-enrolment .roster-activation-code strong{color:#fff!important}
+.school-roster-enrolment .table-wrap{max-width:100%;overflow-x:auto}
+.school-roster-enrolment table{color:#e8f0fa}
+.school-roster-enrolment th{color:#bcd0e7}
+.school-roster-enrolment td{color:#e8f0fa}
+@media(max-width:600px){
+ .school-roster-enrolment,.school-account-admission,.student-roster-claim{padding:14px;border-radius:12px}
+ .school-roster-enrolment .panel-head{gap:10px}
+ .school-roster-enrolment .panel-head>div{min-width:0}
+ .school-roster-enrolment .panel-head h3,.school-account-admission h3{font-size:16px;line-height:1.35}
+ .school-roster-enrolment .panel-head p,.school-account-admission p,.student-roster-claim p{font-size:13px;line-height:1.65}
+ .school-roster-enrolment .operations-form,.school-account-admission .operations-form{grid-template-columns:minmax(0,1fr)}
+ .school-roster-enrolment .operations-form>* ,.school-account-admission .operations-form>*{min-width:0;max-width:100%}
+ .school-roster-enrolment .operations-form button,.school-account-admission .operations-form button{width:100%}
+}
+
+/* Student settings: school-linking should use the same calm, light Acedia
+   surface as the rest of Settings, not a heavy dark inset panel. */
+.student-roster-claim{background:#f7faff!important;border:1px solid #dbe7f2!important;border-radius:12px!important;color:#18324b!important;padding:17px!important;box-shadow:0 2px 8px rgba(25,55,82,.04)}
+.student-roster-claim b{display:block;color:#183b59!important;font-size:15px;line-height:1.35}
+.student-roster-claim p{color:#63788c!important;font-size:13px!important;line-height:1.6!important;margin:7px 0 14px!important}
+.student-roster-claim form{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.student-roster-claim input{flex:1 1 190px;min-width:0;min-height:46px;padding:11px 13px!important;background:#fff!important;color:#18324b!important;border:1px solid #cbd9e6!important;border-radius:9px!important;letter-spacing:1.3px;font-size:14px}
+.student-roster-claim input::placeholder{color:#8799aa!important;letter-spacing:.08em}
+.student-roster-claim button{min-height:46px;border-radius:9px!important;padding:10px 15px!important;white-space:normal}
+@media(max-width:600px){.student-roster-claim{padding:15px!important;margin:15px 0!important}.student-roster-claim form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}.student-roster-claim input,.student-roster-claim button{width:100%;min-width:0;box-sizing:border-box}}
